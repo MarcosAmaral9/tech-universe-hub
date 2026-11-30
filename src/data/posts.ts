@@ -264,9 +264,33 @@ import todoMundoChrisImg from "@/assets/todo-mundo-odeia-o-chris-guia-2026.webp"
 import lastKingdomImg from "@/assets/the-last-kingdom-guia-temporadas-filme-2026.webp";
 import peakyBlindersImg from "@/assets/peaky-blinders-guia-temporadas-filme-2026.webp";
 import carrosCombustaoImg from "@/assets/carros-combustao-queda-precos-eletricos-chineses-2026.webp";
+import starWarsOutlawsImg from "@/assets/star-wars-outlaws-guia-2026.webp";
 import variasIasImg from "@/assets/plataformas-varias-ias-assinatura-unica-2026.webp";
 
 export const blogPosts: BlogPost[] = [
+  // ── 30 Nov 2026 — Geek (Star Wars Outlaws) ──
+  {
+    id: "280",
+    slug: "star-wars-outlaws-guia-precos-edicoes-requisitos-2026",
+    title: "Star Wars Outlaws em 2026: Preços, Edições, Requisitos de PC e Se Vale a Pena",
+    excerpt: "Preços em reais, diferenças entre Standard, Gold e Ultimate, expansões, tempo de gameplay, requisitos de PC, plataformas (incluindo Switch 2), onde comprar e se vale a pena.",
+    content: "",
+    category: "geek",
+    subtopic: "games",
+    image: starWarsOutlawsImg,
+    imageAlt: "Fora-da-lei encapuzado ao lado de uma speeder em um posto de fronteira num planeta de savana ao pôr do sol",
+    author: "VICIO<CODE>",
+    date: "2026-11-30",
+    readTime: "14 min",
+    faq: [
+      { q: "Quanto custa Star Wars Outlaws no Brasil?", a: "Preço cheio: Standard R$ 349,90, Gold R$ 549,50 e Ultimate R$ 649,50 na PlayStation Store; em promoção a Standard já chegou a R$ 69,98 (30/11/2026)." },
+      { q: "Qual a diferença entre as edições?", a: "A Standard tem só o jogo base; a Gold soma o Season Pass com as expansões Wild Card e A Pirate's Fortune; a Ultimate acrescenta artbook e pacotes visuais." },
+      { q: "Em quais plataformas está disponível?", a: "PS5, Xbox Series X|S, PC (Steam, Epic e Ubisoft Store), Nintendo Switch 2, Amazon Luna e Ubisoft+." },
+      { q: "Quanto tempo dura?", a: "História principal de 15 a 18 horas; com secundárias, 25 a 35 horas; 100% passa de 40 horas." },
+      { q: "Quais são os requisitos mínimos no PC?", a: "Core i7-8700K ou Ryzen 5 3600, 16 GB de RAM, GTX 1660 6 GB ou RX 5600 XT e 65 GB em SSD." },
+      { q: "Tem multiplayer?", a: "Não. É uma aventura exclusivamente para um jogador." },
+    ],
+  },
   // ── 27 Nov 2026 — Finanças (Carros a combustão x elétricos chineses) ──
   {
     id: "279",
