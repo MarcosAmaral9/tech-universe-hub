@@ -23,6 +23,11 @@ describe("cópia completa do histórico", () => {
     const snapshot = completeSnapshot();
     expect(Object.values(snapshot.assets).flatMap(Object.keys)).toHaveLength(24);
     expect(isHistorySnapshot(snapshot)).toBe(true);
+    snapshot.assets.b3.PETR4 = snapshot.assets.b3.PETR4.slice(0, 90);
+    expect(isHistorySnapshot(snapshot)).toBe(true);
+    snapshot.assets.b3.PETR4 = snapshot.assets.b3.PETR4.slice(0, 89);
+    expect(isHistorySnapshot(snapshot)).toBe(false);
+    snapshot.assets.b3.PETR4 = completeSnapshot().assets.b3.PETR4;
     delete snapshot.assets.b3.SUZB3;
     expect(isHistorySnapshot(snapshot)).toBe(false);
   });

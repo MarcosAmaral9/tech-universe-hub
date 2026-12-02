@@ -153,7 +153,7 @@ const HistoricoCotacoesPage = () => {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    const timeout = window.setTimeout(() => controller.abort(), 15_000);
     fetch("/api.php?action=history_snapshot", { signal: controller.signal, cache: "default" })
       .then(response => response.ok ? response.json() : Promise.reject(new Error("snapshot unavailable")))
       .then((value: unknown) => {

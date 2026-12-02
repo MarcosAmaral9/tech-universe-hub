@@ -16,7 +16,7 @@ export function isHistorySnapshot(value: unknown): value is HistorySnapshot {
   if (typeof candidate.generatedAt !== "string" || !Number.isFinite(Date.parse(candidate.generatedAt))) return false;
   return Object.entries(HISTORY_ASSETS).every(([type, codes]) => codes.every(code => {
     const points = candidate.assets?.[type as keyof typeof HISTORY_ASSETS]?.[code];
-    if (!Array.isArray(points) || points.length < (type === "b3" ? 180 : 300)) return false;
+    if (!Array.isArray(points) || points.length < (type === "b3" ? 90 : 300)) return false;
     return points.every((point, index) => point && typeof point.date === "string"
       && /^\d{4}-\d{2}-\d{2}$/.test(point.date) && Number.isFinite(Date.parse(point.date + "T12:00:00"))
       && Number.isFinite(point.price) && point.price > 0
