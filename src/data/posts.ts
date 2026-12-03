@@ -265,10 +265,33 @@ import lastKingdomImg from "@/assets/the-last-kingdom-guia-temporadas-filme-2026
 import peakyBlindersImg from "@/assets/peaky-blinders-guia-temporadas-filme-2026.webp";
 import carrosCombustaoImg from "@/assets/carros-combustao-queda-precos-eletricos-chineses-2026.webp";
 import starWarsOutlawsImg from "@/assets/star-wars-outlaws-guia-2026.webp";
+import porVoceImg from "@/assets/por-voce-pursuit-of-jade-guia-2026.webp";
 import noivaPresilhaImg from "@/assets/a-noiva-da-presilha-dourada-guia-2026.webp";
 import variasIasImg from "@/assets/plataformas-varias-ias-assinatura-unica-2026.webp";
 
 export const blogPosts: BlogPost[] = [
+  // ── 03 Dez 2026 — Geek (Por Você / Pursuit of Jade) ──
+  {
+    id: "282",
+    slug: "por-voce-pursuit-of-jade-netflix-elenco-dublagem-2026",
+    title: "Por Você (Netflix): História, Elenco, Dublagem e a Evolução de Fan Changyu",
+    excerpt: "Guia completo do c-drama Pursuit of Jade: história sem spoilers, elenco com Tian Xiwei e Zhang Linghe, dublagem, 40 episódios, sucesso no Top 10 e a evolução da protagonista.",
+    content: "",
+    category: "geek",
+    subtopic: "streaming",
+    image: porVoceImg,
+    imageAlt: "Casal em armaduras chinesas de época numa noite de batalha com neve e jovem abraçada por um guerreiro entre lanternas",
+    author: "VICIO<CODE>",
+    date: "2026-12-03",
+    readTime: "15 min",
+    faq: [
+      { q: "Por Você é dublada em português?", a: "No lançamento chegou com áudio em mandarim e legendas em português, sem dublagem anunciada; confira em Áudio e legendas na Netflix." },
+      { q: "Quantos episódios tem Por Você?", a: "40 episódios de 45 a 55 minutos; completa desde 26 de março de 2026." },
+      { q: "Por Você é baseada em livro?", a: "Sim, na web novel chinesa Zhu Yu, de Tuan Zi Lai Xi." },
+      { q: "Quem está no elenco?", a: "Tian Xiwei (Fan Changyu), Zhang Linghe (Xie Zheng), Snow Kong, Deng Kai, Ren Hao e Li Qing, entre outros." },
+      { q: "Vai ter 2ª temporada?", a: "Até 3 de dezembro de 2026 não houve anúncio oficial." },
+    ],
+  },
   // ── 02 Dez 2026 — Geek (A Noiva da Presilha Dourada) ──
   {
     id: "281",
