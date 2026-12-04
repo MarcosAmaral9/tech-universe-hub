@@ -266,10 +266,33 @@ import peakyBlindersImg from "@/assets/peaky-blinders-guia-temporadas-filme-2026
 import carrosCombustaoImg from "@/assets/carros-combustao-queda-precos-eletricos-chineses-2026.webp";
 import starWarsOutlawsImg from "@/assets/star-wars-outlaws-guia-2026.webp";
 import porVoceImg from "@/assets/por-voce-pursuit-of-jade-guia-2026.webp";
+import influenciaChinaImg from "@/assets/influencia-china-brasil-2026.webp";
 import noivaPresilhaImg from "@/assets/a-noiva-da-presilha-dourada-guia-2026.webp";
 import variasIasImg from "@/assets/plataformas-varias-ias-assinatura-unica-2026.webp";
 
 export const blogPosts: BlogPost[] = [
+  // ── 04 Dez 2026 — Finanças (Influência da China no Brasil) ──
+  {
+    id: "283",
+    slug: "influencia-financeira-china-brasil-portos-energia-ferrovias-2026",
+    title: "A Influência Financeira da China no Brasil: Produtos, Portos, Energia, Ferrovias e Data Centers",
+    excerpt: "Comércio recorde de US$ 171 bi, US$ 6,1 bi investidos em 2025, portos, energia, ferrovia bioceânica, data center da ByteDance e o impacto nos seus investimentos.",
+    content: "",
+    category: "invest",
+    image: influenciaChinaImg,
+    imageAlt: "Porto brasileiro com guindastes vermelhos, linhas de transmissão, parques eólicos, data center e trem de carga em plantações de soja",
+    author: "VICIO<CODE>",
+    date: "2026-12-04",
+    readTime: "18 min",
+    faq: [
+      { q: "A China é a maior parceira comercial do Brasil?", a: "Sim, desde 2009. Em 2025 o comércio bilateral bateu o recorde de US$ 171 bilhões, segundo o CEBC." },
+      { q: "Quanto a China investiu no Brasil em 2025?", a: "US$ 6,1 bilhões em 52 projetos em 20 estados, o que fez do Brasil o principal destino do investimento chinês no mundo." },
+      { q: "A China é dona de portos no Brasil?", a: "Empresas chinesas operam terminais, como o TCP em Paranaguá e o STS11 em Santos, por concessão ou arrendamento; os portos públicos seguem da União." },
+      { q: "O Brasil faz parte da Nova Rota da Seda?", a: "Não formalmente; em 2024 o Brasil assinou acordos de sinergia sem aderir à iniciativa." },
+      { q: "A ferrovia bioceânica já está sendo construída?", a: "Não. Em julho de 2025 foi assinado um memorando para estudos de viabilidade por até cinco anos." },
+      { q: "Como a influência chinesa afeta meus investimentos?", a: "Pelo preço das commodities, pelo dólar e pelas ações de exportadoras; diversificar reduz essa dependência." },
+    ],
+  },
   // ── 03 Dez 2026 — Geek (Por Você / Pursuit of Jade) ──
   {
     id: "282",

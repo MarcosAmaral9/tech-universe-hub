@@ -306,6 +306,7 @@ const TenseiShitaraKenDeshita2026 = lazy(() => import("./pages/posts/TenseiShita
 const HowNotToSummonDemonLord2026 = lazy(() => import("./pages/posts/HowNotToSummonDemonLord2026"));
 const ReleaseThatWitch2026 = lazy(() => import("./pages/posts/ReleaseThatWitch2026"));
 const PorVocePursuitOfJadeGuia2026 = lazy(() => import("./pages/posts/PorVocePursuitOfJadeGuia2026"));
+const InfluenciaChinaBrasil2026 = lazy(() => import("./pages/posts/InfluenciaChinaBrasil2026"));
 const ANoivaDaPresilhaDouradaGuia2026 = lazy(() => import("./pages/posts/ANoivaDaPresilhaDouradaGuia2026"));
 const TodoMundoOdeiaOChrisGuia2026 = lazy(() => import("./pages/posts/TodoMundoOdeiaOChrisGuia2026"));
 const TheLastKingdomGuia2026 = lazy(() => import("./pages/posts/TheLastKingdomGuia2026"));
@@ -670,6 +671,7 @@ const App = () => (
                 <Route path="/post/manor-lords-guia-completo-2026" element={<Suspense fallback={<div />}><ManorLordsGuia2026 /></Suspense>} />
                 <Route path="/post/minha-proxima-vida-como-vila-hamefura-guia-2026" element={<Suspense fallback={<div />}><MinhaProximaVidaComoVila2026 /></Suspense>} />
                 <Route path="/post/tensei-shitara-ken-deshita-reincarnated-as-a-sword-guia-2026" element={<Suspense fallback={<div />}><TenseiShitaraKenDeshita2026 /></Suspense>} />
+                <Route path="/post/influencia-financeira-china-brasil-portos-energia-ferrovias-2026" element={<Suspense fallback={<div />}><InfluenciaChinaBrasil2026 /></Suspense>} />
                 <Route path="/post/por-voce-pursuit-of-jade-netflix-elenco-dublagem-2026" element={<Suspense fallback={<div />}><PorVocePursuitOfJadeGuia2026 /></Suspense>} />
                 <Route path="/post/a-noiva-da-presilha-dourada-netflix-elenco-dublagem-2026" element={<Suspense fallback={<div />}><ANoivaDaPresilhaDouradaGuia2026 /></Suspense>} />
                 <Route path="/post/todo-mundo-odeia-o-chris-guia-temporadas-onde-assistir-2026" element={<Suspense fallback={<div />}><TodoMundoOdeiaOChrisGuia2026 /></Suspense>} />
