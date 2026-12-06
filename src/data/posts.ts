@@ -268,9 +268,33 @@ import starWarsOutlawsImg from "@/assets/star-wars-outlaws-guia-2026.webp";
 import porVoceImg from "@/assets/por-voce-pursuit-of-jade-guia-2026.webp";
 import influenciaChinaImg from "@/assets/influencia-china-brasil-2026.webp";
 import noivaPresilhaImg from "@/assets/a-noiva-da-presilha-dourada-guia-2026.webp";
+import guerraClonesImg from "@/assets/star-wars-guerra-dos-clones-guia-2026.webp";
 import variasIasImg from "@/assets/plataformas-varias-ias-assinatura-unica-2026.webp";
 
 export const blogPosts: BlogPost[] = [
+  // ── 06 Dez 2026 — Geek (Star Wars: A Guerra dos Clones) ──
+  {
+    id: "284",
+    slug: "star-wars-a-guerra-dos-clones-guia-completo-temporadas-planetas-2026",
+    title: "Star Wars: A Guerra dos Clones — Guia Completo: Política, Facções, Jedi e Sith, Temporadas e Planetas",
+    excerpt: "Política e economia da República, por que a guerra começou, Separatistas, Jedi e Sith, clones e droides, armas, planetas e as 7 temporadas da série animada.",
+    content: "",
+    category: "geek",
+    subtopic: "streaming",
+    image: guerraClonesImg,
+    imageAlt: "Ilustração original de cavaleiros com espadas de energia, uma aprendiz alienígena e um exército de soldados de armadura branca sob um céu alaranjado",
+    author: "VICIO<CODE>",
+    date: "2026-12-06",
+    readTime: "18 min",
+    faq: [
+      { q: "Quantas temporadas tem Star Wars: A Guerra dos Clones?", a: "7 temporadas e 133 episódios (2008–2020), além do filme de 2008." },
+      { q: "Onde assistir A Guerra dos Clones?", a: "No Disney+, com dublagem em português e legendas." },
+      { q: "A série é canônica?", a: "Sim, foi mantida no cânone oficial da Lucasfilm em 2014." },
+      { q: "Em que ordem assistir?", a: "Ordem de lançamento na primeira vez; a StarWars.com tem também uma ordem cronológica oficial." },
+      { q: "Quem é Ahsoka Tano?", a: "A padawan de Anakin Skywalker, criada para a série." },
+      { q: "Por que a Guerra dos Clones começou?", a: "Pelo plano de Darth Sidious: o movimento separatista de Dooku e o exército clone secreto levaram à Batalha de Geonosis." },
+    ],
+  },
   // ── 04 Dez 2026 — Finanças (Influência da China no Brasil) ──
   {
     id: "283",
