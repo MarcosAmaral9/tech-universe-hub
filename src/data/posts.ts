@@ -282,7 +282,7 @@ export const blogPosts: BlogPost[] = [
     category: "geek",
     subtopic: "streaming",
     image: guerraClonesImg,
-    imageAlt: "Ilustração original de três cavaleiros de longas vestes vistos por trás diante de uma frota de naves angulares e uma cidade de torres claras ao entardecer",
+    imageAlt: "Ilustração original de cavaleiros com espadas de energia, uma aprendiz alienígena e um exército de soldados de armadura branca sob um céu alaranjado",
     author: "VICIO<CODE>",
     date: "2026-12-06",
     readTime: "18 min",

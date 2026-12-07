@@ -99,7 +99,7 @@ const StarWarsGuerraDosClonesGuia2026 = () => {
       </header>
 
       <figure className="mb-8">
-        <img src={heroImg} alt="Ilustração original de três cavaleiros de longas vestes vistos por trás numa crista rochosa, diante de uma frota de naves angulares num céu alaranjado e de uma cidade de torres claras ao fundo" width={1376} height={768} className="w-full rounded-xl object-cover" fetchPriority="high" />
+        <img src={heroImg} alt="Ilustração original de cavaleiros com espadas de energia azul, uma aprendiz alienígena e um guerreiro com espada vermelha diante de um exército de soldados de armadura branca e naves num céu alaranjado" width={1376} height={768} className="w-full rounded-xl object-cover" fetchPriority="high" />
         <figcaption className="mt-2 text-xs text-muted-foreground">Ilustração editorial inspirada no clima da série; não é imagem oficial.</figcaption>
       </figure>
 
