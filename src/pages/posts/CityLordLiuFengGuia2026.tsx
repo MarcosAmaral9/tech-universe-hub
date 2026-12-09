@@ -132,7 +132,7 @@ const CityLordLiuFengGuia2026 = () => {
             <li>Liu Feng ganha a capacidade de ir e voltar entre a Terra e um mundo de fantasia, além de um espaço de armazenamento pessoal.</li>
             <li>Ele compra uma cidade no outro mundo e passa a viver como nobre e administrador — daí o título.</li>
             <li>Publicação em 2018/2019 pelas plataformas Tencent Comics, WeComics e Bilibili Comics; segue em andamento com mais de 500 capítulos.</li>
-            <li>Sem edição oficial em português; a leitura em PT-BR é feita por traduções de fãs, em apps como o Mangaflix.</li>
+            <li>Sem edição oficial em português até o momento; a leitura oficial está nas plataformas licenciadas no idioma original e em inglês.</li>
           </ul>
         </div>
 
@@ -330,13 +330,10 @@ const CityLordLiuFengGuia2026 = () => {
         </p>
         <ul className="list-disc list-inside space-y-2 text-foreground/90">
           <li>
-            <strong>Mangaflix:</strong> aplicativo bastante popular no Brasil para leitura de manhuas
-            e manhwas traduzidos pela comunidade, com catálogo amplo de títulos chineses em PT-BR.
+            <strong>Plataformas oficiais:</strong> Tencent Comics, Bilibili Comics e WeComics publicam o manhua de forma licenciada; é por elas que autores e estúdios são remunerados.
           </li>
           <li>
-            <strong>Sites de scanlation e agregadores:</strong> grupos de tradução publicam os
-            capítulos em seus próprios leitores online. Procure pelos dois títulos — o original e
-            "Become the Castellan in Another World" —, porque a nomenclatura varia bastante.
+            <strong>Edição em português:</strong> ainda não há licenciamento oficial no Brasil. Vale acompanhar os anúncios de editoras e plataformas como WEBTOON, Tappytoon e Panini.
           </li>
           <li>
             <strong>Leitura em inglês:</strong> quem não se importa com o idioma encontra a obra
@@ -411,8 +408,7 @@ const CityLordLiuFengGuia2026 = () => {
             <h3 className="font-bold mb-2">Existe versão oficial em português ou anime?</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Não há licenciamento oficial em português nem adaptação em anime confirmada em fontes
-              públicas. A leitura em PT-BR acontece por traduções da comunidade, em apps como o
-              Mangaflix e em sites de scanlation.
+              públicas. A leitura oficial é feita pelas plataformas licenciadas (Tencent Comics, Bilibili Comics e WeComics).
             </p>
           </div>
         </div>
@@ -464,12 +460,6 @@ const CityLordLiuFengGuia2026 = () => {
             title: "Tencent Comics / AC.QQ — plataforma de quadrinhos digitais chineses",
             url: "https://ac.qq.com/",
             publisher: "Tencent",
-            accessedAt: "Setembro 2026",
-          },
-          {
-            title: "Mangaflix — aplicativo de leitura de manhuas e manhwas em português",
-            url: "https://play.google.com/store/apps/details?id=com.mangaflix.app",
-            publisher: "Google Play Store",
             accessedAt: "Setembro 2026",
           },
         ]}

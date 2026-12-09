@@ -286,7 +286,7 @@ const TheGreatestEstateDeveloperGuia2026 = () => {
           Em coreano, a fonte oficial é a <strong>Naver Webtoon</strong>. Em inglês, a série está disponível no <strong>WEBTOON</strong>, onde aparece como concluída. A web novel também teve distribuição digital internacional em inglês pelo YONDER. Disponibilidade, episódios gratuitos e sistemas de moedas podem mudar conforme país e plataforma.
         </p>
         <p>
-          Aplicativos como <strong>MangaFlix</strong> e outros agregadores são citados por leitores brasileiros, mas não aparecem nas páginas da Naver, WEBTOON ou NewPOP como distribuidores licenciados desta obra. Por isso, não os tratamos como fontes oficiais nem fornecemos links para cópias não autorizadas. Agora que existe uma publicação brasileira, vale procurar primeiro a NewPOP e livrarias parceiras.
+          Prefira sempre as plataformas licenciadas: elas remuneram os autores e garantem a tradução oficial da obra.
         </p>
         <p>
           Antes de comprar, confira se o anúncio informa editora, ISBN e idioma. Títulos internacionais semelhantes podem causar confusão, e “The World's Best Engineer” é apenas um nome alternativo da mesma série. A edição brasileira usa “O Melhor Engenheiro do Mundo”, enquanto a plataforma inglesa mantém “The Greatest Estate Developer”.

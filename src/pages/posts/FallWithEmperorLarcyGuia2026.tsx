@@ -22,17 +22,17 @@ const TITLE = "I Will Fall With the Emperor: Guia Completo do Manhwa de Larcy";
 
 const FICHA = [
   { label: "Título original", value: "황제와 함께 타락하겠습니다 (Hwangjewa hamkke tarakhagetseumnida)" },
-  { label: "Títulos alternativos", value: "I Will Fall with the Emperor; お求めいただいた暴君陛下の悪女です (edição japonesa); \"Afundarei Com o Imperador\" (título usado por traduções em PT-BR)" },
+  { label: "Títulos alternativos", value: "I Will Fall with the Emperor; お求めいただいた暴君陛下の悪女です (edição japonesa)" },
   { label: "Formato", value: "Manhwa (webtoon coreano, colorido, leitura vertical / long strip)" },
   { label: "Autoria", value: "Tenichi (天壱)" },
   { label: "Produção", value: "Estúdio SORAJIMA (ソラジマ), com a STRAIGHT EDGE creditada ao lado do autor nas plataformas" },
   { label: "Estreia", value: "11 de outubro de 2022, na KakaoPage e na Kakao Webtoon" },
   { label: "Status", value: "Em publicação (ongoing)" },
-  { label: "Capítulos", value: "Mais de 180 episódios publicados na versão japonesa da Piccoma; cerca de 105 capítulos disponíveis em traduções catalogadas na MangaDex" },
+  { label: "Capítulos", value: "Mais de 180 episódios publicados na versão japonesa da Piccoma" },
   { label: "Edições em volume", value: "Publicada no Japão pela Futabasha (selo Monster Comics f), com 8 volumes lançados até maio de 2026" },
   { label: "Protagonista", value: "Larcy, primeira princesa do Reino de Berry, apelidada de \"Princesa dos Morcegos\"" },
   { label: "Gêneros", value: "Romance de fantasia, josei, drama, regressão temporal, vingança, vilã (villainess), magia" },
-  { label: "Leitura oficial em PT-BR", value: "Sem licenciamento oficial no Brasil; leitura por traduções da comunidade" },
+  { label: "Leitura oficial em PT-BR", value: "Sem licenciamento oficial no Brasil até o momento" },
 ];
 
 const PERSONAGENS = [
@@ -156,7 +156,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
             <li>Protagonista: Larcy, primeira princesa do Reino de Berry, traída e executada — e devolvida dez anos ao passado.</li>
             <li>Ela se casa com Jevon Van Verben, imperador do Império Chariot, para transformar o inimigo em arma.</li>
             <li>Gêneros: romance de fantasia, josei, drama, regressão temporal, vingança e villainess.</li>
-            <li>Sem edição oficial em português; a leitura em PT-BR acontece por traduções da comunidade, em apps como o Mangaflix.</li>
+            <li>Sem edição oficial em português até o momento; a leitura oficial está nas plataformas licenciadas no idioma original e em inglês.</li>
           </ul>
         </div>
 
@@ -319,7 +319,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
         <p>
           Nas plataformas oficiais, a obra é catalogada simplesmente como
           <strong> romance de fantasia</strong> (로맨스 판타지) na Kakao Webtoon e como
-          <em> fantasia</em> na Piccoma. Já as bases internacionais detalham melhor: a MangaDex lista
+          <em> fantasia</em> na Piccoma. Catálogos internacionais detalham melhor e listam
           romance, drama, fantasia, magia, público josei, formato colorido em tira longa e a tag
           <em> villainess</em>, enquanto outros catálogos acrescentam explicitamente
           <em> time travel</em>. Na prática, a leitura combina três prazeres: o da vingança fria, o
@@ -350,8 +350,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
         <p>
           Sobre a contagem de capítulos, é preciso separar as versões, porque elas não andam juntas.
           A ficha da Piccoma registra <strong>mais de 180 episódios</strong> na serialização
-          japonesa, com atualização semanal aos domingos. Já as traduções catalogadas na MangaDex
-          chegam à casa dos <strong>105 capítulos</strong>. A obra continua em publicação, então
+          japonesa, com atualização semanal aos domingos. A obra continua em publicação, então
           qualquer número aqui envelhece rápido: a referência segura é "passou dos 180 episódios no
           original e segue semanal".
         </p>
@@ -383,22 +382,14 @@ const FallWithEmperorLarcyGuia2026 = () => {
         </h2>
         <p>
           Não existe, até o momento, licenciamento oficial da obra em português — nem digital, nem
-          impresso. A comunidade lusófona acompanha a história por traduções de fãs, e os caminhos
-          mais citados por leitores brasileiros são:
+          impresso. Os caminhos oficiais para acompanhar a obra são:
         </p>
         <ul className="list-disc list-inside space-y-2 text-foreground/90">
           <li>
-            <strong>Mangaflix:</strong> aplicativo muito popular no Brasil para leitura de manhwas e
-            manhuas traduzidos pela comunidade, com catálogo grande de romances de fantasia coreanos.
+            <strong>Plataformas oficiais:</strong> KakaoPage, Kakao Webtoon e Piccoma publicam o manhwa de forma licenciada; é por elas que autores e estúdios são remunerados.
           </li>
           <li>
-            <strong>Sites de scanlation e agregadores:</strong> procure tanto pelo título em inglês
-            quanto pela variação em português usada pelas traduções, "Afundarei Com o Imperador" — a
-            nomenclatura muda de grupo para grupo.
-          </li>
-          <li>
-            <strong>MangaDex:</strong> serve como índice confiável para saber quais capítulos já
-            foram traduzidos e por quem, incluindo a lista em português brasileiro.
+            <strong>Edição em português:</strong> ainda não há licenciamento oficial no Brasil. Vale acompanhar os anúncios de editoras e plataformas como WEBTOON, Tappytoon e Panini.
           </li>
           <li>
             <strong>Oficial em coreano:</strong> KakaoPage e Kakao Webtoon publicam a versão original,
@@ -410,8 +401,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
           </li>
         </ul>
         <p>
-          Como sempre reforçamos por aqui: traduções de fãs existem porque não há alternativa oficial
-          em português. Se a obra for licenciada no Brasil algum dia — e o histórico recente de
+          Se a obra for licenciada no Brasil algum dia — e o histórico recente de
           manhwas de romance por aqui sugere que é possível —, comprar a edição oficial é a forma
           mais direta de fazer com que mais títulos do gênero cheguem traduzidos.
         </p>
@@ -472,8 +462,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
             <h3 className="font-bold mb-2">Quantos capítulos tem?</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
               A obra segue em publicação. A versão japonesa da Piccoma já passa de 180 episódios, com
-              lançamento semanal, enquanto as traduções catalogadas na MangaDex chegam à casa dos 105
-              capítulos.
+              lançamento semanal.
             </p>
           </div>
           <div className="p-5 rounded-xl border border-border bg-card/50">
@@ -486,9 +475,7 @@ const FallWithEmperorLarcyGuia2026 = () => {
           <div className="p-5 rounded-xl border border-border bg-card/50">
             <h3 className="font-bold mb-2">Onde ler em português?</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Não há edição oficial em PT-BR. A leitura acontece por traduções da comunidade, em apps
-              como o Mangaflix e em sites de scanlation, geralmente sob o título "Afundarei Com o
-              Imperador". A MangaDex ajuda a localizar quais capítulos já foram traduzidos.
+              Não há edição oficial em PT-BR. A leitura oficial é feita em KakaoPage, Kakao Webtoon e Piccoma, em coreano e inglês. Acompanhe as editoras brasileiras para saber de um eventual licenciamento.
             </p>
           </div>
         </div>
@@ -538,21 +525,9 @@ const FallWithEmperorLarcyGuia2026 = () => {
             accessedAt: "Setembro 2026",
           },
           {
-            title: "I Will Fall With the Emperor — gêneros, público, status e capítulos traduzidos",
-            url: "https://mangadex.org/title/ee7b5c7e-a8eb-4c7a-93aa-17cae960acdf",
-            publisher: "MangaDex",
-            accessedAt: "Setembro 2026",
-          },
-          {
             title: "お求めいただいた暴君陛下の悪女です（コミック）8 — volume mais recente pelo selo Monster Comics f",
             url: "https://bookwalker.jp/def43c2c82-a08c-44b6-a2dd-021f6339122a/",
             publisher: "BOOK☆WALKER / Futabasha",
-            accessedAt: "Setembro 2026",
-          },
-          {
-            title: "Mangaflix — aplicativo de leitura de manhwas e manhuas em português",
-            url: "https://play.google.com/store/apps/details?id=com.mangaflix.app",
-            publisher: "Google Play Store",
             accessedAt: "Setembro 2026",
           },
         ]}

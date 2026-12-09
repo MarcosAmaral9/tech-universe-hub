@@ -22,32 +22,29 @@
     <link rel="preload" href="/fonts/fonts.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="/fonts/fonts.css" /></noscript>
 
-    <!-- ③ GA4 — async, non-blocking -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XDJ1D1LJMK"></script>
+    <!-- ③ Google Consent Mode v2 — padrão "negado" até o visitante escolher no banner -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      (function () {
+        var c = null;
+        try { c = localStorage.getItem('cookieConsent'); } catch (e) {}
+        var v = c === 'accepted' ? 'granted' : 'denied';
+        gtag('consent', 'default', {
+          ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v,
+          functionality_storage: 'granted', security_storage: 'granted',
+          wait_for_update: 500
+        });
+        gtag('set', 'ads_data_redaction', v === 'denied');
+      })();
       gtag('js', new Date());
       gtag('config', 'G-XDJ1D1LJMK', { send_page_view: false });
     </script>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XDJ1D1LJMK"></script>
 
-    <!-- ④ Google AdSense + Funding Choices (consentimento LGPD/GDPR)
-         Carregados após `load` para não bloquear o LCP. Funding Choices habilita
-         personalized ads (eCPM maior) e cumpre exigência da política do AdSense. -->
-    <script>
-      window.addEventListener('load', function () {
-        var ad = document.createElement('script');
-        ad.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4907992121422514';
-        ad.async = true;
-        ad.crossOrigin = 'anonymous';
-        document.head.appendChild(ad);
-
-        var fc = document.createElement('script');
-        fc.src = 'https://fundingchoicesmessages.google.com/i/pub-4907992121422514?ers=1';
-        fc.async = true;
-        document.head.appendChild(fc);
-      });
-    </script>
+    <!-- ④ Google AdSense — tag oficial estática no <head> (verificação do site) -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4907992121422514" crossorigin="anonymous"></script>
+    <meta name="google-adsense-account" content="ca-pub-4907992121422514" />
 
     <!-- Open Graph -->
     <meta property="og:title" content="VICIO&lt;CODE&gt; - IA, Investimentos, Geek &amp; Otaku" />

@@ -267,12 +267,10 @@ const IAmTheFatedVillainGuia2026 = () => {
         </p>
         <ul className="list-disc list-inside space-y-2 text-foreground/90">
           <li>
-            <strong>Mangaflix:</strong> aplicativo muito usado no Brasil para leitura de manhuas e
-            manhwas traduzidos pela comunidade, com catálogo amplo de títulos chineses em PT-BR.
+            <strong>Plataformas oficiais:</strong> Bilibili Comics e Tencent Comics publicam o manhua de forma licenciada; é por elas que autores e estúdios são remunerados.
           </li>
           <li>
-            <strong>Sites e agregadores de scanlations:</strong> grupos de tradução mantêm os
-            capítulos em português em seus próprios sites e leitores online.
+            <strong>Edição em português:</strong> ainda não há licenciamento oficial no Brasil. Vale acompanhar os anúncios de editoras e plataformas como WEBTOON, Tappytoon e Panini.
           </li>
           <li>
             <strong>Comunidades de Discord e fóruns:</strong> é onde os leitores discutem os arcos
@@ -347,8 +345,7 @@ const IAmTheFatedVillainGuia2026 = () => {
             <h3 className="font-bold mb-2">Existe versão oficial em português?</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
               Não. Até o momento não há licenciamento oficial da novel ou do manhua no Brasil.
-              A leitura em PT-BR acontece por traduções da comunidade, em apps como o Mangaflix
-              e sites de scanlations.
+              A leitura oficial é feita pelas plataformas licenciadas (Bilibili Comics e Tencent Comics).
             </p>
           </div>
           <div className="p-5 rounded-xl border border-border bg-card/50">
@@ -402,12 +399,6 @@ const IAmTheFatedVillainGuia2026 = () => {
             title: "Tencent Comics / AC.QQ — plataforma de quadrinhos digitais chineses",
             url: "https://ac.qq.com/",
             publisher: "Tencent",
-            accessedAt: "Setembro 2026",
-          },
-          {
-            title: "Mangaflix — aplicativo de leitura de manhuas e manhwas em português",
-            url: "https://play.google.com/store/apps/details?id=com.mangaflix.app",
-            publisher: "Google Play Store",
             accessedAt: "Setembro 2026",
           },
         ]}

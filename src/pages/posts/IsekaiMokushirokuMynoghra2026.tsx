@@ -192,7 +192,7 @@ const IsekaiMokushirokuMynoghra2026 = () => {
               {[
                 ["Light Novel (web)", "Autor: Meij — syosetu.com — desde 2019", "Em andamento no Japão", "Japonês / fan TL inglês"],
                 ["Light Novel (física)", "Enterbrain / Kadokawa — volumes publicados", "Em andamento no Japão", "Importação / inglês"],
-                ["Mangá", "Arte: Kiyoshi Funatsu — Monthly Comic Alive", "Em andamento — 6+ volumes", "Scanlation inglês/PT"],
+                ["Mangá", "Arte: Kiyoshi Funatsu — Monthly Comic Alive", "Em andamento — 6+ volumes", "Sem edição oficial no Brasil"],
                 ["Anime", "Estúdio: Wao World — anunciado para 2025", "Produção confirmada — data TBD", "Crunchyroll (previsto)"],
               ].map(([formato, detalhes, status, acesso]) => (
                 <tr key={formato as string} className="border-t border-border">
@@ -284,7 +284,7 @@ const IsekaiMokushirokuMynoghra2026 = () => {
           {[
             {
               opcao: "📕 Mangá (Melhor opção atual)",
-              desc: "O mangá de Kiyoshi Funatsu está disponível via scanlation em inglês e português em sites como MangaDex. Cobre os arcos mais interessantes com arte que dá vida às unidades de Mynoghra. A entrada mais acessível para o público brasileiro até que o anime estreie.",
+              desc: "O mangá de Kiyoshi Funatsu é publicado oficialmente no Japão pela Monthly Comic Alive, ainda sem edição brasileira. Cobre os arcos mais interessantes com arte que dá vida às unidades de Mynoghra. Vale acompanhar as editoras nacionais para um eventual licenciamento.",
               status: "✅ Disponível agora"
             },
             {
@@ -368,12 +368,6 @@ const IsekaiMokushirokuMynoghra2026 = () => {
             title: "Wao World Studio — site oficial",
             url: "https://wao-world.com/",
             publisher: "Wao World",
-            accessedAt: "Maio 2026"
-          },
-          {
-            title: "MangaDex — Isekai Mokushiroku Mynoghra",
-            url: "https://mangadex.org/title/6cce9c22-5e97-4a4c-a65f-f4c8aacea3a5/isekai-mokushiroku-mynoghra",
-            publisher: "MangaDex",
             accessedAt: "Maio 2026"
           },
         ]}

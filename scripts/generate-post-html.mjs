@@ -5,6 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { buildRouteMap, extractArticleHtml } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT     = path.resolve(__dirname, "..");
@@ -31,6 +32,8 @@ while ((m = postRegex.exec(postsSource)) !== null) {
   posts.push({ slug: m[1], title: m[2], excerpt: m[3], date: m[4] });
 }
 console.log(`Found ${posts.length} posts`);
+const routeMap = buildRouteMap(ROOT);
+let withBody = 0;
 
 const indexHtml = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
 const assetFiles = fs.readdirSync(path.join(DIST, "assets"));
@@ -201,10 +204,14 @@ for (const post of posts) {
     }
   );
   
+  const body = extractArticleHtml(routeMap[post.slug]);
+  if (body) withBody++;
+  const staticArticle = `<article id="static-article"><h1>${e(post.title)}</h1><p>${e(post.excerpt)}</p>${body}<p>Por Marcos Amaral — VICIO&lt;CODE&gt;</p></article>`;
+  html = html.replace('<div id="root"></div>', `<div id="root">${staticArticle}</div>`);
   fs.writeFileSync(path.join(dir, `${post.slug}.html`), html, "utf8");
 }
 
-console.log(`✅ Generated ${posts.length} post HTML files in dist/post/`);
+console.log(`✅ Generated ${posts.length} post HTML files in dist/post/ (${withBody} com texto estático)`);
 
 // ── Gera HTMLs estáticos para páginas de região (/regiao/<slug>) ──────────────
 // Necessário para indexação correta pelo Googlebot (site é SPA, sem SSR)

@@ -1082,7 +1082,7 @@ export const blogPosts: BlogPost[] = [
       { q: "Quando o manhwa foi lançado?", a: "A estreia aconteceu em 11 de outubro de 2022, na KakaoPage e na Kakao Webtoon. No Japão a série sai pela Piccoma e pela Gaugau Monster, com volumes pela editora Futabasha." },
       { q: "Quantos capítulos tem I Will Fall With the Emperor?", a: "A obra segue em publicação semanal. A versão japonesa na Piccoma já passa de 180 episódios, enquanto as traduções catalogadas na MangaDex chegam à casa dos 105 capítulos." },
       { q: "Qual estúdio produz o manhwa?", a: "O webtoon é criado por Tenichi (天壱) e produzido pelo estúdio japonês SORAJIMA, com a STRAIGHT EDGE creditada nas fichas oficiais. Não há adaptação em anime confirmada." },
-      { q: "Onde ler I Will Fall With the Emperor em português?", a: "Não há edição oficial em PT-BR. A leitura acontece por traduções da comunidade, em apps como o Mangaflix e em sites de scanlation, geralmente sob o título 'Afundarei Com o Imperador'." },
+      { q: "Onde ler I Will Fall With the Emperor em português?", a: "Não há edição oficial em PT-BR. A leitura oficial é feita pelas plataformas licenciadas no idioma original e em inglês; acompanhe as editoras brasileiras para um eventual lançamento." },
     ],
   },
   // ── 09 Set 2026 — Finanças (História das cotações de criptomoedas) ──
@@ -1126,7 +1126,7 @@ export const blogPosts: BlogPost[] = [
       { q: "Quantos capítulos tem o manhua Starting From Today I'll Work as a City Lord?", a: "A obra segue em publicação; catálogos internacionais registram de 488+ a 550+ capítulos. A web novel original tem cerca de 3.000 capítulos nos índices chineses." },
       { q: "Quando o manhua começou e quem publica?", a: "As bases divergem entre 2018 (aniSearch aponta 27 de janeiro de 2018) e 2019 (Anime-Planet e agregadores). A distribuição é feita por Tencent Comics (ac.qq.com), WeComics e Bilibili Comics." },
       { q: "Quais raças aparecem no manhua?", a: "Humanos em reinos feudais e vários beastmen — com destaque para as raças felina, raposa e coelho, citadas na própria sinopse — num mundo de armas brancas regido pela lei do mais forte." },
-      { q: "Existe versão oficial em português ou anime?", a: "Não há licenciamento oficial em português nem anime confirmado. A leitura em PT-BR acontece por traduções da comunidade, em apps como o Mangaflix e sites de scanlation." },
+      { q: "Existe versão oficial em português ou anime?", a: "Não há licenciamento oficial em português nem anime confirmado. A leitura oficial é feita pelas plataformas licenciadas no idioma original e em inglês; acompanhe as editoras brasileiras para um eventual lançamento." },
     ],
   },
   // ── 05 Set 2026 — Otaku (I Am the Fated Villain) ───────────────────
@@ -1147,7 +1147,7 @@ export const blogPosts: BlogPost[] = [
       { q: "Quantos capítulos tem I Am the Fated Villain?", a: "O manhua segue em publicação contínua e já ultrapassa a casa das centenas de capítulos, com novos capítulos semanais. Verifique seu leitor de preferência para a contagem atualizada." },
       { q: "Gu Changge é realmente o vilão?", a: "Sim. Ele ocupa o papel do 'vilão destinado' do roteiro original daquele mundo e abraça a função, usando um sistema para drenar a sorte dos heróis abençoados pelo destino." },
       { q: "O manhua é baseado em uma novel?", a: "Sim. A obra adapta uma web novel chinesa homônima publicada por capítulos em plataformas digitais; a novel está bem à frente do manhua." },
-      { q: "Existe versão oficial em português?", a: "Não. Até o momento não há licenciamento oficial no Brasil; a leitura em PT-BR acontece por traduções da comunidade, em apps como o Mangaflix e sites de scanlations." },
+      { q: "Existe versão oficial em português?", a: "Não. Até o momento não há licenciamento oficial no Brasil; a leitura oficial é feita nas plataformas licenciadas Bilibili Comics e Tencent Comics." },
       { q: "Qual é o gênero de I Am the Fated Villain?", a: "Xianxia com cultivo, transmigração/reencarnação, sistema e vilão protagonista — uma mistura típica das web novels chinesas modernas." },
     ],
   },
@@ -2472,7 +2472,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         q: "Onde ler o mangá de Mynoghra em português?",
-        a: "O mangá não tem edição oficial em português até maio de 2026. Está disponível em scanlation inglês e português no MangaDex. A light novel física existe em japonês; fan translations em inglês cobrem até o volume 5+.",
+        a: "O mangá não tem edição oficial em português até maio de 2026. A light novel e o mangá são publicados oficialmente no Japão; acompanhe as editoras brasileiras para um eventual licenciamento.",
       },
       {
         q: "Mynoghra é parecido com Overlord ou TenSura?",

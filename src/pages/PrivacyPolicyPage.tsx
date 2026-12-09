@@ -103,6 +103,20 @@ const PrivacyPolicyPage = () => {
           </section>
 
           <section className="mb-8">
+            <h2 className="font-display text-xl font-bold mb-4">4.1 Publicidade do Google e cookies de terceiros</h2>
+            <ul className="list-disc pl-6 text-muted-foreground space-y-2">
+              <li>Fornecedores terceiros, incluindo o Google, usam cookies para veicular anúncios com base nas visitas anteriores do usuário a este site ou a outros sites.</li>
+              <li>Com o uso de cookies de publicidade, o Google e os parceiros dele podem veicular anúncios para você com base nas suas visitas a este site e/ou a outros sites na Internet.</li>
+              <li>Você pode desativar a publicidade personalizada nas{" "}
+                <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Configurações de anúncios do Google</a>. Também é possível desativar cookies de fornecedores terceiros em{" "}
+                <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.aboutads.info</a>.</li>
+              <li>Saiba como o Google usa os dados em{" "}
+                <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">policies.google.com/technologies/partner-sites</a>.</li>
+              <li>Se você recusar os cookies no banner, o site informa ao Google (Consent Mode) e os anúncios exibidos deixam de ser personalizados.</li>
+            </ul>
+          </section>
+
+          <section className="mb-8">
             <h2 className="font-display text-xl font-bold mb-4">5. Armazenamento e Segurança dos Dados</h2>
             <p className="text-muted-foreground mb-4">
               Os dados da sua conta, perfil e comentários são armazenados de forma segura em nosso banco de dados 

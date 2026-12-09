@@ -326,7 +326,7 @@ const MelhoresManhwasSistema = () => {
           A plataforma <strong>Webtoon</strong> (webtoons.com — app gratuito) tem o maior catálogo de manhwa com suporte parcial em português e modelo freemium que permite acesso à maioria dos títulos sem pagamento. O <strong>Tapas</strong> (tapas.io) tem catálogo complementar com alguns títulos exclusivos como The Beginning After the End. O <strong>KakaoPage</strong> e o <strong>Kakao Webtoon</strong> têm o maior catálogo em coreano mas com seleção crescente em inglês — necessário para acessar títulos como Solo Leveling na plataforma original.
         </p>
         <p>
-          Para o público brasileiro que prefere português, scanlations em PT-BR de vários manhwas de sistema estão disponíveis no <strong>MangaDex</strong> feitas por grupos de tradução voluntária. Alguns títulos como Solo Leveling têm edição física em português pela <strong>Panini</strong> — os volumes físicos têm qualidade de impressão excelente e são uma forma de apoiar a publicação oficial no Brasil. A chegada do anime de Solo Leveling acelerou o interesse das editoras brasileiras em manhwa, e é provável que mais títulos do subgênero ganhem edições nacionais até 2027.
+          Para o público brasileiro, a forma oficial de ler é pelas plataformas licenciadas, como <strong>WEBTOON</strong> e <strong>Tappytoon</strong>. Alguns títulos como Solo Leveling têm edição física em português pela <strong>Panini</strong> — os volumes físicos têm qualidade de impressão excelente e são uma forma de apoiar a publicação oficial no Brasil. A chegada do anime de Solo Leveling acelerou o interesse das editoras brasileiras em manhwa, e é provável que mais títulos do subgênero ganhem edições nacionais até 2027.
         </p>
 
         <p>

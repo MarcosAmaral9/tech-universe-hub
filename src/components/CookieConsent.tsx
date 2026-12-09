@@ -3,6 +3,20 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 
+type ConsentChoice = "accepted" | "declined";
+
+/** Repassa a escolha do visitante ao Google Consent Mode v2 (AdSense + Analytics). */
+export const applyConsent = (choice: ConsentChoice) => {
+  const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+  const v = choice === "accepted" ? "granted" : "denied";
+  w.gtag?.("consent", "update", {
+    ad_storage: v,
+    ad_user_data: v,
+    ad_personalization: v,
+    analytics_storage: v,
+  });
+};
+
 const CookieConsent = () => {
   const [isVisible, setIsVisible] = useState(false);
 
@@ -17,11 +31,13 @@ const CookieConsent = () => {
 
   const acceptCookies = () => {
     localStorage.setItem("cookieConsent", "accepted");
+    applyConsent("accepted");
     setIsVisible(false);
   };
 
   const declineCookies = () => {
     localStorage.setItem("cookieConsent", "declined");
+    applyConsent("declined");
     setIsVisible(false);
   };
 
@@ -38,7 +54,8 @@ const CookieConsent = () => {
               </h3>
               <p className="text-sm text-muted-foreground">
                 Utilizamos cookies para melhorar sua experiência, personalizar conteúdo e exibir 
-                anúncios relevantes. Ao continuar navegando, você concorda com nossa{" "}
+                anúncios. Os anúncios e cookies de terceiros (incluindo o Google) só são
+                personalizados se você aceitar. Saiba mais na nossa{" "}
                 <Link to="/privacidade" className="text-primary hover:underline">
                   Política de Privacidade
                 </Link>{" "}
