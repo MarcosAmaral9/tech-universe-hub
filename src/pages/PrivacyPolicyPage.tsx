@@ -11,7 +11,7 @@ const PrivacyPolicyPage = () => {
           Política de <span className="text-gradient">Privacidade</span>
         </h1>
         <p className="text-muted-foreground mb-8">
-          Última atualização: 06 de Maio de 2026
+          Última atualização: 10 de dezembro de 2026
         </p>
 
         <div className="prose prose-lg dark:prose-invert">
@@ -96,7 +96,7 @@ const PrivacyPolicyPage = () => {
               </li>
             </ul>
             <p className="text-muted-foreground mt-4">
-              Você pode gerenciar suas preferências de cookies através das configurações do seu navegador. 
+              Você pode gerenciar suas preferências em “Configurar cookies”, no rodapé, ou através das configurações do seu navegador. Sua escolha fica salva por 6 meses após recusar e 12 meses após aceitar. 
               Dados salvos no localStorage podem ser limpos nas configurações do navegador ou na página de 
               configurações do site.
             </p>
@@ -112,21 +112,30 @@ const PrivacyPolicyPage = () => {
                 <a href="https://www.aboutads.info/choices" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">www.aboutads.info</a>.</li>
               <li>Saiba como o Google usa os dados em{" "}
                 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">policies.google.com/technologies/partner-sites</a>.</li>
-              <li>Se você recusar os cookies no banner, o site informa ao Google (Consent Mode) e os anúncios exibidos deixam de ser personalizados.</li>
+              <li>Antes da sua escolha, os cookies opcionais permanecem negados. Você pode autorizar análise e publicidade separadamente em “Configurar cookies”, no rodapé. A recusa é enviada ao Google pelo Consent Mode; ela não equivale a impedir toda comunicação técnica com o Google depois que você já autorizou o carregamento.</li>
             </ul>
+          </section>
+
+          <section className="mb-8">
+            <h2 className="font-display text-xl font-bold mb-4">4.2 Medição de visitas e hospedagem</h2>
+            <p className="text-muted-foreground mb-4">O Google Analytics recebe dados de navegação quando você autoriza análise no banner, incluindo páginas visitadas e características do navegador. A Hostinger hospeda o site principal e armazena os dados de contas, comentários e newsletter.</p>
+            <p className="text-muted-foreground mb-4">Nas versões hospedadas pela Lovable, a análise de visitas não usa cookies, não grava dados no seu dispositivo, não mantém endereços IP e não identifica visitantes. A Lovable coleta esses dados para nós. A <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Política de Privacidade da Lovable</a> explica como são tratados.</p>
+            <p className="text-muted-foreground mb-4">Essa medição registra páginas visitadas, origem das visitas, país, navegador, sistema operacional e tipo de dispositivo, tempo no site, velocidade de carregamento e erros. Os cliques são registrados após aceitar análise; o sinal Global Privacy Control impede esse registro. Dados detalhados ficam por 90 dias e resumos diários por um ano.</p>
+            <p className="text-muted-foreground mb-4">Estatísticas básicas de visitas são contadas para todos os visitantes dessas versões, qualquer que seja a escolha no banner: páginas visitadas, tempo na página, velocidade e erros. Isso não usa cookies e não identifica você.</p>
+            <p className="text-muted-foreground">A hospedagem da Lovable define um cookie estritamente necessário para garantir que todas as páginas carregadas venham da mesma versão do site. Ele não contém informações sobre você e expira em até 7 dias.</p>
           </section>
 
           <section className="mb-8">
             <h2 className="font-display text-xl font-bold mb-4">5. Armazenamento e Segurança dos Dados</h2>
             <p className="text-muted-foreground mb-4">
               Os dados da sua conta, perfil e comentários são armazenados de forma segura em nosso banco de dados 
-              com políticas de segurança em nível de linha (RLS). Isso garante que:
+              na Hostinger, com acesso autorizado pelo servidor. As regras de acesso incluem:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-2">
               <li>Apenas você pode editar seu próprio perfil</li>
               <li>Apenas você pode excluir seus próprios comentários</li>
               <li>Senhas são gerenciadas de forma segura pelo sistema de autenticação</li>
-              <li>Avatares são armazenados em armazenamento seguro na nuvem</li>
+              <li>Avatares são armazenados no servidor da Hostinger e exibidos publicamente com seu perfil</li>
             </ul>
           </section>
 
@@ -181,8 +190,7 @@ const PrivacyPolicyPage = () => {
                 publicados no site, alinhados às suas preferências de categorias.
               </li>
               <li>
-                <strong>Armazenamento:</strong> seu e-mail é armazenado de forma segura em nosso banco de dados na nuvem (Lovable Cloud), 
-                com políticas de segurança em nível de linha (RLS) que impedem o acesso público à lista de inscritos.
+                <strong>Armazenamento:</strong> seu e-mail é armazenado no banco MySQL da Hostinger. A lista de inscritos não é disponibilizada publicamente.
               </li>
               <li>
                 <strong>Compartilhamento:</strong> não compartilhamos, vendemos ou cedemos seu e-mail a terceiros. 

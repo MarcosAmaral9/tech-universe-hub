@@ -4,6 +4,10 @@ import App from "./App.tsx";
 import { AppErrorBoundary } from "./components/AppErrorBoundary.tsx";
 import { initOfflineCommentSync } from "./utils/offlineCommentQueue.ts";
 import "./index.css";
+import { initGoogleTracking } from "./lib/googleTracking";
+
+const stopGoogleTracking = initGoogleTracking();
+if (import.meta.hot) import.meta.hot.dispose(stopGoogleTracking);
 
 // A prévia de desenvolvimento nunca deve ser controlada pelo Service Worker
 // de uma compilação anterior. Isso garante que novos artigos, rotas e ajustes

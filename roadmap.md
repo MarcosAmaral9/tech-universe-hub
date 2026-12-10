@@ -22,3 +22,10 @@
 - [x] Corrigir o início do Google para não depender do MySQL; testes PHP e troca única do código aprovados, confirmação real permanece bloqueada pela publicação na Hostinger.
 - [x] Artigo Manor Lords (capa + imagem interna)
 - [x] Refazer capa de Hamefura com personagens fiéis à imagem de referência
+
+## Correções para revisão do AdSense
+- [ ] Gerar e validar conteúdo editorial estático e navegação nos HTMLs da Hostinger.
+- [ ] Conectar consentimento por finalidade, recusa e reabertura; testar na prévia.
+- [ ] Corrigir informações legais e recomendações de leitura não licenciada.
+- [ ] Revisar alegações editoriais prioritárias sem fonte confirmada.
+- [ ] Enviar a versão final à Hostinger e solicitar nova avaliação (depende do proprietário).

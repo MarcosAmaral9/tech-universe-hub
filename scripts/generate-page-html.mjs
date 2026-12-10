@@ -15,6 +15,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postListing } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -95,6 +96,9 @@ const metaFor = (p) => {
 
 let written = 0;
 const missing = [];
+const routes = buildRouteMap(ROOT);
+const posts = readStaticPosts(ROOT);
+if (allPaths.length + posts.length > 2000) throw new Error("Limite de páginas estáticas excedido");
 
 
 // Limites de SERP: título ≤ 60 chars (com sufixo de marca) e descrição ≤ 160.
@@ -155,7 +159,13 @@ for (const p of allPaths) {
     <meta name="twitter:image:alt" content="${title}" />
     <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c").replace(/>/g, "\\u003e")}</script>`;
 
-  const html = stripped.replace("</head>", `${inject}\n  </head>`);
+  const category = { "/ia": "ia", "/financas": "invest", "/geek": "geek", "/otaku": "otaku" }[p];
+  const selection = category ? posts.filter(post => post.category === category) :
+    p.startsWith("/tag/") ? posts.filter(post => post.subtopic === p.slice(5)) :
+    p === "/arquivo" ? posts : [];
+  const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${postListing(selection)}`;
+  const html = stripped.replace("</head>", `${inject}\n  </head>`)
+    .replace('<div id="root"></div>', `<div id="root">${staticShell(content)}</div>`);
   const outFile = path.join(DIST, `${p.replace(/^\//, "")}.html`);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   fs.writeFileSync(outFile, html, "utf8");
@@ -166,7 +176,8 @@ for (const p of allPaths) {
 if (!/<link rel="canonical"/.test(indexHtml)) {
   fs.writeFileSync(
     path.join(DIST, "index.html"),
-    indexHtml.replace("</head>", `  <link rel="canonical" href="${BASE_URL}/" />\n</head>`),
+    indexHtml.replace("</head>", `  <link rel="canonical" href="${BASE_URL}/" />\n</head>`)
+      .replace('<div id="root"></div>', `<div id="root">${staticShell(`<h1>VICIO&lt;CODE&gt; — IA, Finanças, Geek e Otaku</h1>${postListing(posts.slice(0, 20))}`)}</div>`),
     "utf8"
   );
   console.log("✅ canonical adicionado a dist/index.html");

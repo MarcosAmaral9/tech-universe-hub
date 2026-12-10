@@ -5,7 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildRouteMap, extractArticleHtml } from "./lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT     = path.resolve(__dirname, "..");
@@ -24,13 +24,8 @@ function clamp(text, max) {
   return (sp > max * 0.6 ? cut.slice(0, sp) : cut).replace(/[\s,;:.\-—|]+$/, "") + "…";
 }
 
-const postRegex   = /\{\s*id:\s*"[^"]+",\s*slug:\s*"([^"]+)",\s*title:\s*"([^"]+)",\s*excerpt:\s*"([^"]+)",[\s\S]*?date:\s*"([^"]+)"/g;
-
-const posts = [];
-let m;
-while ((m = postRegex.exec(postsSource)) !== null) {
-  posts.push({ slug: m[1], title: m[2], excerpt: m[3], date: m[4] });
-}
+const posts = readStaticPosts(ROOT);
+if (posts.length > 2000) throw new Error("Limite de páginas estáticas excedido");
 console.log(`Found ${posts.length} posts`);
 const routeMap = buildRouteMap(ROOT);
 let withBody = 0;
@@ -204,10 +199,10 @@ for (const post of posts) {
     }
   );
   
-  const body = extractArticleHtml(routeMap[post.slug]);
+  const body = extractArticleHtml(routeMap[`/post/${post.slug}`]);
   if (body) withBody++;
   const staticArticle = `<article id="static-article"><h1>${e(post.title)}</h1><p>${e(post.excerpt)}</p>${body}<p>Por Marcos Amaral — VICIO&lt;CODE&gt;</p></article>`;
-  html = html.replace('<div id="root"></div>', `<div id="root">${staticArticle}</div>`);
+  html = html.replace('<div id="root"></div>', `<div id="root">${staticShell(staticArticle)}</div>`);
   fs.writeFileSync(path.join(dir, `${post.slug}.html`), html, "utf8");
 }
 
