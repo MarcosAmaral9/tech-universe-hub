@@ -298,7 +298,7 @@ const DiferenciarManhuasManhwas = () => {
           <strong>Manhua</strong> são os quadrinhos chineses, e têm identidade cultural muito distinta dos outros dois formatos. O gênero dominante é o <strong>Xianxia</strong> (仙侠 — "herói imortal") e o <strong>Wuxia</strong> (武俠 — "herói marcial"), que combinam artes marciais, filosofia taoísta e sistemas de progressão baseados em "cultivo" — a ideia de que praticantes marciais podem transcender a mortalidade através de décadas ou séculos de treinamento espiritual e físico. Esses gêneros têm raízes em literatura chinesa clássica que remonta a séculos — o manhua moderno os adapta para o formato visual com sistemas de progressão que influenciaram diretamente o isekai japonês de "sistema".
         </p>
         <p>
-          O acesso ao manhua fora da China é mais limitado do que ao manhwa ou mangá. As principais plataformas com conteúdo em inglês são <strong>Bilibili Comics</strong>, <strong>Webnovel</strong> e <strong>Tapas</strong>. No Brasil, o acesso é quase exclusivamente via scanlations em inglês ou, em menor volume, em português. Títulos de referência: <strong>Tales of Demons and Gods</strong> (Mad Snail — Webnovel) é um dos manhuas mais lidos globalmente, com o protagonista Nie Li regressando ao passado com conhecimento de vidas futuras. <strong>Battle Through the Heavens</strong> (Tiantang Tu Dou — adaptação anime em múltiplas temporadas disponível no Bilibili) é o clássico do subgênero de cultivo marcial.
+          O acesso ao manhua fora da China é mais limitado do que ao manhwa ou mangá. As principais plataformas com conteúdo em inglês são <strong>Bilibili Comics</strong>, <strong>Webnovel</strong> e <strong>Tapas</strong>. No Brasil, poucas obras têm edição licenciada em português. Títulos de referência: <strong>Tales of Demons and Gods</strong> (Mad Snail — Webnovel) é um dos manhuas mais lidos globalmente, com o protagonista Nie Li regressando ao passado com conhecimento de vidas futuras. <strong>Battle Through the Heavens</strong> (Tiantang Tu Dou — adaptação anime em múltiplas temporadas disponível no Bilibili) é o clássico do subgênero de cultivo marcial.
         </p>
 
         <h2 className="flex items-center gap-3 text-2xl font-bold mt-10 mb-6">
@@ -320,7 +320,7 @@ const DiferenciarManhuasManhwas = () => {
           Para <strong>manhwa</strong>: o <strong>Webtoon</strong> (webtoons.com) é gratuito com mais de mil títulos em inglês — Tower of God, True Beauty, Unordinary e muitos outros. O <strong>Tapas</strong> tem manhwa em inglês com sistema freemium. O <strong>Kakao Webtoon</strong> tem mais títulos em coreano mas com seleção em inglês crescente. Para manhwa com licença em português, a <strong>Panini</strong> e a <strong>NewPop</strong> publicaram alguns títulos fisicamente, mas a maioria ainda está sem edição brasileira oficial.
         </p>
         <p>
-          Para <strong>manhua</strong>: o <strong>Bilibili Comics</strong> (app gratuito) tem grande catálogo em inglês, incluindo adaptações de donghua (animação chinesa) populares. O <strong>Webnovel</strong> tem manhuas baseados em webnovels populares. Para títulos sem licença oficial, o <strong>MangaDex</strong> centraliza scanlations de manhwa e manhua em múltiplos idiomas — incluindo algumas traduções em português feitas por grupos de fãs brasileiros.
+          Para <strong>manhua</strong>: o <strong>Bilibili Comics</strong> (app gratuito) tem grande catálogo em inglês, incluindo adaptações de donghua (animação chinesa) populares. O <strong>Webnovel</strong> tem manhuas baseados em webnovels populares.
         </p>
 
 
@@ -333,7 +333,7 @@ const DiferenciarManhuasManhwas = () => {
           A confusão entre manhwa coreano e manhua chinês é compreensível porque ambos são full color e digitais — mas são culturalmente tão distintos quanto o mangá japonês é de ambos. O manhwa sul-coreano nasceu no formato webtoon para smartphones e popularizou globalmente o subgênero de 'sistema' com obras como <strong>Solo Leveling</strong>. O manhua chinês tem raízes em literatura de Xianxia e Wuxia com séculos de história, e seu sistema de 'cultivo' influenciou diretamente o isekai japonês moderno.
         </p>
         <p>
-          Para o leitor brasileiro em 2026, o acesso ao manhwa nunca foi tão fácil — o Webtoon tem centenas de títulos gratuitos em inglês, e alguns chegam ao português via scanlation. O manhua ainda depende mais de plataformas como Bilibili Comics e Webnovel em inglês. Identificar qual dos dois você prefere antes de mergulhar no catálogo disponível economiza frustração e garante que você encontre exatamente o que busca.
+          Para o leitor brasileiro em 2026, o acesso ao manhwa nunca foi tão fácil — o Webtoon tem centenas de títulos gratuitos em inglês. O manhua ainda depende mais de plataformas como Bilibili Comics e Webnovel em inglês. Identificar qual dos dois você prefere antes de mergulhar no catálogo disponível economiza frustração e garante que você encontre exatamente o que busca.
         </p>
       </EditorialTake>
       <ArticleSources category="otaku"

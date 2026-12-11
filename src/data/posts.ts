@@ -1080,7 +1080,7 @@ export const blogPosts: BlogPost[] = [
     faq: [
       { q: "Quem é Larcy em I Will Fall With the Emperor?", a: "É a protagonista: primeira princesa do Reino de Berry, apelidada de 'Princesa dos Morcegos'. Capturada pelo Império Chariot após tentar resgatar a irmã Nicola, passa dez anos em cativeiro, é traída pela família e executada — voltando dez anos ao passado para se vingar." },
       { q: "Quando o manhwa foi lançado?", a: "A estreia aconteceu em 11 de outubro de 2022, na KakaoPage e na Kakao Webtoon. No Japão a série sai pela Piccoma e pela Gaugau Monster, com volumes pela editora Futabasha." },
-      { q: "Quantos capítulos tem I Will Fall With the Emperor?", a: "A obra segue em publicação semanal. A versão japonesa na Piccoma já passa de 180 episódios, enquanto as traduções catalogadas na MangaDex chegam à casa dos 105 capítulos." },
+      { q: "Quantos capítulos tem I Will Fall With the Emperor?", a: "A obra segue em publicação semanal. A versão japonesa na Piccoma já passa de 180 episódios." },
       { q: "Qual estúdio produz o manhwa?", a: "O webtoon é criado por Tenichi (天壱) e produzido pelo estúdio japonês SORAJIMA, com a STRAIGHT EDGE creditada nas fichas oficiais. Não há adaptação em anime confirmada." },
       { q: "Onde ler I Will Fall With the Emperor em português?", a: "Não há edição oficial em PT-BR. A leitura oficial é feita pelas plataformas licenciadas no idioma original e em inglês; acompanhe as editoras brasileiras para um eventual lançamento." },
     ],

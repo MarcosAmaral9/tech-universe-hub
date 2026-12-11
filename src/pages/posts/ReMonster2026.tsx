@@ -274,7 +274,7 @@ const ReMonster2026 = () => {
             },
             {
               opcao: "📕 Mangá — Recomendado para quem quer mais profundidade",
-              desc: "O mangá vai além do anime em conteúdo e tem arte mais detalhada nos combates. Sem edição brasileira oficial confirmada — acesso via plataformas como MangaDex (scanlations em inglês ou português). Ainda em andamento no Japão.",
+              desc: "O mangá vai além do anime em conteúdo e tem arte mais detalhada nos combates. Sem edição brasileira oficial confirmada; consulte a editora e distribuidores oficiais. Ainda em andamento no Japão.",
               veredicto: "✅ Melhor para quem quer continuar após o anime"
             },
             {

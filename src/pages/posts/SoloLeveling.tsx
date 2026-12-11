@@ -47,7 +47,7 @@ const SoloLeveling = () => {
       <SoloLevelingConfirmedBox />
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <p className="lead text-xl text-muted-foreground">
-          <strong>Solo Leveling</strong> (나 혼자만 레벨업, <em>Na Honjaman Level Up</em>) é o manhwa sul-coreano mais impactante da história do anime. Adaptado pelo estúdio <strong>A-1 Pictures</strong> e premiado como <strong>Anime do Ano no Crunchyroll Anime Awards 2025</strong> com mais de 50 milhões de votos, a série transformou Sung Jinwoo em um fenômeno cultural global. Duas temporadas, um filme compilação e um universo em expansão definem a franquia mais esperada da última década.
+          <strong>Solo Leveling</strong> (나 혼자만 레벨업, <em>Na Honjaman Level Up</em>) é uma obra sul-coreana de Chugong. Adaptado pelo estúdio <strong>A-1 Pictures</strong> e premiado como <strong>Anime do Ano no Crunchyroll Anime Awards 2025</strong>, a série transformou Sung Jinwoo em um fenômeno cultural global. Duas temporadas, um filme compilação e um universo em expansão compõem a franquia.
         </p>
 
         <h2 className="flex items-center gap-3 text-2xl font-bold mt-10 mb-6">
@@ -140,7 +140,7 @@ const SoloLeveling = () => {
         <div className="not-prose my-6 p-5 bg-otaku/10 border border-otaku/30 rounded-xl">
           <h3 className="font-bold mb-2">🏆 Premiações</h3>
           <p className="text-sm text-muted-foreground mb-0">
-            No <strong>Crunchyroll Anime Awards 2025</strong>, Solo Leveling levou <strong>9 prêmios</strong>, incluindo <strong>Anime do Ano</strong>, <strong>Melhor Ação</strong> e <strong>Melhor Personagem Principal</strong> (Sung Jinwoo), com mais de 50 milhões de votos acumulados globalmente.
+            No <strong>Crunchyroll Anime Awards 2025</strong>, Solo Leveling levou <strong>9 prêmios</strong>, incluindo <strong>Anime do Ano</strong>, <strong>Melhor Ação</strong> e <strong>Melhor Personagem Principal</strong> (Sung Jinwoo), acumulados globalmente.
           </p>
         </div>
       <AdRectangle className="my-8" />

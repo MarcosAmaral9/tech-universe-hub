@@ -97,8 +97,7 @@ const SoloLevelingAnimeGuia2026 = () => {
         <p className="lead text-lg md:text-xl text-muted-foreground">
           Poucos animes recentes chegaram com tanta expectativa e entregaram tanto quanto <strong>Solo Leveling</strong>.
           A adaptação da A-1 Pictures transformou Sung Jinwoo, o caçador mais fraco do mundo, num fenômeno global e
-          levou o prêmio de Anime do Ano no Crunchyroll Anime Awards 2025. Agora, com a terceira temporada confirmada e
-          um novo filme anunciado, é a hora certa para entender a série inteira. Neste guia você encontra os
+          levou o prêmio de Anime do Ano no Crunchyroll Anime Awards 2025. Agora, com um novo filme anunciado, é a hora certa para entender a série inteira. Neste guia você encontra os
           personagens, as temporadas, os temas, a música e tudo o que já foi anunciado, sem spoilers dos grandes
           acontecimentos.
         </p>

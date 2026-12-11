@@ -77,13 +77,13 @@ const GtaViPrecosBrasilDolar2026 = () => {
 
         <div className="not-prose my-6 rounded-xl border border-pink-500/40 bg-pink-500/10 p-5 flex flex-col gap-2">
           <div className="flex items-center gap-2 text-pink-200 font-bold">
-            <CheckCircle2 className="h-5 w-5" /> Resumo oficial confirmado pela Rockstar
+            <CheckCircle2 className="h-5 w-5" /> Resumo de preços (consulte a loja antes de comprar)
           </div>
           <ul className="text-sm leading-relaxed list-disc list-inside space-y-1 text-foreground/90">
             <li><strong>Standard Edition:</strong> US$ 79,99 nos EUA / <strong>R$ 449,90</strong> no Brasil (PS Store e Xbox Store).</li>
             <li><strong>Ultimate Edition:</strong> US$ 99,99 nos EUA / <strong>R$ 549,90</strong> no Brasil.</li>
             <li><strong>Pré-venda aberta:</strong> meia-noite de 25 de junho de 2026, horário local.</li>
-            <li><strong>Pré-carregamento (preload):</strong> a partir de 12 de novembro de 2026.</li>
+            <li><strong>Pré-carregamento (preload):</strong> confira a disponibilidade na loja da sua plataforma.</li>
             <li><strong>Lançamento mundial:</strong> 19 de novembro de 2026 — PS5 e Xbox Series X|S.</li>
           </ul>
         </div>
@@ -92,7 +92,7 @@ const GtaViPrecosBrasilDolar2026 = () => {
           { label: "Standard BR", value: "R$ 449,90", hint: "US$ 79,99 · PS/Xbox Store", icon: Wallet, accent: "pink" },
           { label: "Ultimate BR", value: "R$ 549,90", hint: "US$ 99,99 · +R$ 100 sobre Standard", icon: Gift, accent: "violet" },
           { label: "Parcelado", value: "4x R$ 112,47", hint: "Standard na PS Store", icon: CreditCard, accent: "cyan" },
-          { label: "Preload", value: "10/nov", hint: "Lançamento 19/nov/2026", icon: Calendar, accent: "amber" },
+          { label: "Preload", value: "Consultar loja", hint: "Lançamento 19/nov/2026", icon: Calendar, accent: "amber" },
         ]} />
 
 

@@ -8,11 +8,11 @@ import { CheckCircle2, Gamepad2, ShieldAlert, Sparkles } from "lucide-react";
 export const GTA_VI_REVIEWED_AT = "23 de novembro de 2026";
 
 const status = [
-  "Lançado em 19 de novembro de 2026, à meia-noite no horário local de cada país, para PS5 e Xbox Series X|S.",
+  "Lançado em 19 de novembro de 2026 para PS5 e Xbox Series X|S.",
   "No Xbox One, só por streaming no Xbox Cloud Gaming, com compra separada do jogo. Não existe versão de PS4.",
   "PC e Nintendo Switch 2 continuam sem anúncio oficial da Rockstar.",
-  "Preço no Brasil: R$ 449,90 (Standard) e R$ 549,90 (Ultimate, só digital), iguais na PS Store e na Xbox Store.",
-  "Nota 99 no Metacritic e US$ 3,79 bilhões em vendas no primeiro dia, segundo a Take-Two.",
+  "Preços variam por edição, loja e região; consulte a página oficial do produto antes de comprar.",
+  "A Take-Two informou estimativa de US$ 3,79 bilhões em vendas no varejo no primeiro dia; consulte a nota no Metacritic por plataforma.",
   "O novo GTA Online ainda não tem data confirmada pela Rockstar.",
 ];
 
@@ -41,7 +41,7 @@ export default function GtaViLaunchUpdate() {
         ))}
       </ul>
       <h3 className="mt-6 flex items-center gap-2 text-lg font-bold text-foreground">
-        <Gamepad2 className="h-5 w-5 text-secondary" /> Jogabilidade confirmada
+        <Gamepad2 className="h-5 w-5 text-secondary" /> Mecânicas descritas pela imprensa especializada
       </h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {gameplay.map((g) => (

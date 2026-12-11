@@ -8,7 +8,7 @@ export const SoloLevelingConfirmedBox = () => (
     </p>
     <ul className="space-y-2 text-sm leading-relaxed text-foreground">
       <li><strong>Anime:</strong> 1ª temporada (jan–mar 2024, 12 ep.) e 2ª, <em>Arise from the Shadow</em> (jan–mar 2025, 13 ep.), na Crunchyroll.</li>
-      <li><strong>3ª temporada:</strong> a D&amp;C Media citou a produção em relatório a investidores (jun/2026), com janela de 2027–2028. Não há data oficial de estreia.</li>
+      <li><strong>3ª temporada:</strong> não verificamos anúncio oficial com data de estreia; estimativas não são tratadas como calendário confirmado.</li>
       <li><strong>Filme novo:</strong> <em>Solo Leveling: Beyond the System</em>, anunciado na Anime Expo (3/jul/2026) pela Aniplex e Crunchyroll, feito pela A-1 Pictures e continuando a 2ª temporada. Sem data.</li>
       <li><strong>Ragnarok:</strong> a continuação em webtoon, com Sung Suho, segue em publicação.</li>
       <li><strong>Jogos:</strong> <em>Solo Leveling: Arise</em> (celular e PC, maio de 2024) e <em>Arise Overdrive</em> (PC e, desde 3/nov/2026, PS5 e Xbox Series X|S).</li>
