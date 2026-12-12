@@ -332,7 +332,12 @@ const FIIs2026AindaVale = () => {
           exposição a ações e títulos públicos na carteira.
         </p>
         <p>
-          Vale reforçar um ponto tributário que reforça o apelo dos FIIs para quem busca renda recorrente: a isenção de IR sobre os dividendos mensais só vale para fundos negociados em bolsa, com no mínimo 50 cotistas, desde que nenhum cotista pessoa física detenha 10% ou mais das cotas — condições que praticamente todos os FIIs listados na B3 cumprem. Já o ganho de capital obtido na venda de cotas é tributado em 15% sobre o lucro, sem o limite de isenção de R$ 20 mil mensais que existe para ações individuais, o que reforça a lógica de tratar FIIs como veículo de renda recorrente de longo prazo, e não como instrumento de especulação de curto prazo via compra e venda frequente de cotas.
+          A isenção dos rendimentos de FIIs para pessoa física depende das condições previstas em lei,
+          incluindo negociação das cotas em bolsa ou mercado de balcão organizado, dispersão dos cotistas
+          e limites de participação. Não presuma isenção apenas porque o fundo é imobiliário: confira o informe
+          de rendimentos e a legislação aplicável. Já o ganho líquido na venda ou resgate de cotas é tributado em
+          <strong>20% sobre o lucro</strong>, conforme a Receita Federal, sem a isenção mensal de R$ 20 mil
+          aplicável a determinadas vendas de ações. Isso é diferente da tributação de fundos de ações.
         </p>
 
         <h2 className="text-2xl font-bold border-l-4 border-[hsl(var(--invest-color))] pl-4">
@@ -401,6 +406,12 @@ const FIIs2026AindaVale = () => {
             url: "https://www.planalto.gov.br/ccivil_03/leis/L8668.htm",
             publisher: "Presidência da República",
             accessedAt: "Maio 2026",
+          },
+          {
+            title: "Fundos de Investimento no Brasil — tributação de ganhos de FIIs",
+            url: "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/pagamento/renda-variavel/fundos-de-investimento-no-brasil",
+            publisher: "Receita Federal",
+            accessedAt: "Dezembro 2026",
           },
           {
             title: "Tributação de FIIs — Isenção de IR sobre Dividendos para PF",

@@ -74,8 +74,8 @@ const ArticleSources = ({ sources, category, injectSchema = true }: ArticleSourc
         Fontes e referências
       </h2>
       <p className="text-xs md:text-sm text-muted-foreground mb-5 leading-relaxed">
-        As informações deste artigo foram apuradas a partir das fontes oficiais e veículos especializados listados abaixo.
-        Todos os links foram verificados na data indicada.
+        Consulte as fontes oficiais e os veículos especializados listados abaixo para conferir as informações.
+        Datas de acesso, quando informadas, correspondem à referência editorial e não garantem que a página permaneça inalterada.
       </p>
       <ol className={`space-y-3 list-decimal list-inside marker:font-bold ${s.text}`}>
         {sources.map((src) => (

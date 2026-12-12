@@ -1002,7 +1002,7 @@ const PAGE_META: Record<string, { title: string; description: string; keywords: 
   "/post/isekai-mokushiroku-mynoghra-guia-2026": {
     title: "Isekai Mokushiroku Mynoghra: Civilização Apocalíptica e Anime Wao World",
     description: "Mynoghra: Takuto Ira reencarna como rei de uma nação 4X apocalíptica que corrompe o terreno ao expandir. Atou Líder Corrupta. Anime Wao World anunciado out 2024. Meij/Kadokawa, mangá Kiyoshi Funatsu, Comic Alive.",
-    keywords: "Isekai Mokushiroku Mynoghra, Mynoghra anime Wao World, Atou Líder Corrupta, Takuto Ira, isekai 4X civilizacao, corrupção terreno Mynoghra, Meij Kadokawa, Kiyoshi Funatsu manga, Monthly Comic Alive, MangaDex Mynoghra 2026",
+    keywords: "Isekai Mokushiroku Mynoghra, Mynoghra anime Wao World, Atou Líder Corrupta, Takuto Ira, isekai 4X civilizacao, corrupção terreno Mynoghra, Meij Kadokawa, Kiyoshi Funatsu manga, Monthly Comic Alive, Mynoghra edição oficial",
   },
   "/post/animes-mais-aguardados-2026": {
     title: "Animes Mais Aguardados de 2026: Guia com Datas e Calendário AniList",
@@ -1042,12 +1042,12 @@ const PAGE_META: Record<string, { title: string; description: string; keywords: 
   "/post/diferenca-mangas-manhuas-manhwas": {
     title: "Manga vs Manhwa vs Manhua: Diferenças, História e Melhores Títulos 2026",
     description: "Guia completo das diferenças entre manga japonês (Tezuka, PB&W, direita-esquerda), manhwa coreano (webtoon, Solo Leveling, full color) e manhua chinês (Xianxia, cultivo). Plataformas legais e onde ler no Brasil.",
-    keywords: "diferenca manga manhwa manhua, manga japones Tezuka, manhwa coreano webtoon, manhua chines xianxia, Solo Leveling manhwa, One Piece manga, Battle Through Heavens manhua, Webtoon Bilibili Comics, MangaDex, historia manga 1947",
+    keywords: "diferenca manga manhwa manhua, manga japones Tezuka, manhwa coreano webtoon, manhua chines xianxia, Solo Leveling manhwa, One Piece manga, Battle Through Heavens manhua, Webtoon Bilibili Comics, licenciamento editorial, historia manga 1947",
   },
   "/post/como-diferenciar-manhuas-manhwas": {
     title: "Como Diferenciar Manhwa Coreano de Manhua Chinês: 3 Perguntas que Resolvem",
     description: "Guia completo para diferenciar manhwa (coreano, webtoon, Solo Leveling) de manhua (chinês, Xianxia, Tales of Demons and Gods). Solo Leveling, Tower of God, Battle Through the Heavens. Plataformas legais e onde ler.",
-    keywords: "diferenciar manhwa manhua, manhwa coreano webtoon, manhua chines xianxia, Solo Leveling manhwa, Tower of God webtoon, Tales of Demons Gods manhua, cultivo marcial, Bilibili Comics, Webtoon gratuito, MangaDex manhwa",
+    keywords: "diferenciar manhwa manhua, manhwa coreano webtoon, manhua chines xianxia, Solo Leveling manhwa, Tower of God webtoon, Tales of Demons Gods manhua, cultivo marcial, Bilibili Comics, Webtoon gratuito, manhwa edição oficial",
   },
   "/post/frieren-temporada-3-confirmada-2026": {
     title: "Frieren Temporada 3 Confirmada: Arcos do Norte e O Que o Mangá Reserva",

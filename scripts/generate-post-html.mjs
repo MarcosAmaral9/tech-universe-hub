@@ -5,7 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell } from "./lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postListing } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT     = path.resolve(__dirname, "..");
@@ -52,7 +52,7 @@ const stripped = indexHtml
   .replace(/<meta property="og:image:width"[^>]*>/g, "")
   .replace(/<meta property="og:image:height"[^>]*>/g, "");
 
-const e = (s) => s.replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const e = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Cache critical CSS extraction
 let _criticalCSS = null;
@@ -200,8 +200,9 @@ for (const post of posts) {
   );
   
   const body = extractArticleHtml(routeMap[`/post/${post.slug}`]);
-  if (body) withBody++;
-  const staticArticle = `<article id="static-article"><h1>${e(post.title)}</h1><p>${e(post.excerpt)}</p>${body}<p>Por Marcos Amaral — VICIO&lt;CODE&gt;</p></article>`;
+  if (!body) throw new Error(`Texto estático ausente: ${post.slug}`);
+  withBody++;
+  const staticArticle = `<article id="static-article"><h1>${e(post.title)}</h1><p>${e(post.excerpt)}</p>${body}<section><h2>Leia também</h2>${postListing(posts.filter(p => p.category === post.category && p.slug !== post.slug).slice(0, 3))}</section><p>Por Marcos Amaral — VICIO&lt;CODE&gt;</p></article>`;
   html = html.replace('<div id="root"></div>', `<div id="root">${staticShell(staticArticle)}</div>`);
   fs.writeFileSync(path.join(dir, `${post.slug}.html`), html, "utf8");
 }

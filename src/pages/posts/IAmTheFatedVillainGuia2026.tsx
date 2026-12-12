@@ -368,8 +368,9 @@ const IAmTheFatedVillainGuia2026 = () => {
         </p>
         <p>
           Minha ressalva é a mesma de sempre com títulos sem edição oficial: a documentação sobre a
-          produção é frágil fora da China, e a leitura depende inteiramente do trabalho voluntário
-          de tradutores. Se a obra chegar oficialmente ao Brasil, será a confirmação de que o
+          produção é frágil fora da China, e a disponibilidade de traduções licenciadas deve ser conferida com a editora.
+          Conforme explica a OMPI, direitos autorais abrangem as obras literárias e artísticas;
+          divulgar uma tradução não equivale a ter autorização para distribuí-la. Se a obra chegar oficialmente ao Brasil, será a confirmação de que o
           mercado de manhuas por aqui amadureceu de vez.
         </p>
       </EditorialTake>
@@ -394,6 +395,12 @@ const IAmTheFatedVillainGuia2026 = () => {
             url: "https://en.wikipedia.org/wiki/Xianxia",
             publisher: "Wikipédia (verbete em inglês)",
             accessedAt: "Setembro 2026",
+          },
+          {
+            title: "Direitos autorais e autorização de reprodução de obras — orientação da OMPI",
+            url: "https://www.wipo.int/en/web/copyright/faq-copyright",
+            publisher: "Organização Mundial da Propriedade Intelectual (OMPI)",
+            accessedAt: "Dezembro 2026",
           },
           {
             title: "Tencent Comics / AC.QQ — plataforma de quadrinhos digitais chineses",

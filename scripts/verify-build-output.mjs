@@ -54,6 +54,8 @@ for (const slug of slugs) {
   const html = read(rel);
   const canonical = `${BASE_URL}/post/${slug}`;
   const checks = [
+    { re: /<article id="static-article">[\s\S]*<p>/, msg: "conteúdo editorial estático" },
+    { re: /<nav aria-label="Categorias">[\s\S]*href="\/arquivo"/, msg: "navegação estática" },
     { re: new RegExp(`<link rel="canonical" href="${canonical.replace(/[/.]/g, "\\$&")}"`), msg: "canonical" },
     { re: new RegExp(`<meta property="og:url" content="${canonical.replace(/[/.]/g, "\\$&")}"`), msg: "og:url" },
     { re: /<title>[^<]{10,}<\/title>/,                                                     msg: "title não-vazio" },

@@ -36,15 +36,49 @@ export function readStaticPosts(root) {
   return posts;
 }
 
-function inline(node) {
-  if (ts.isJsxText(node)) return node.text.replace(/\s+/g, " ");
-  if (ts.isJsxExpression(node)) {
-    const expr = node.expression;
-    if (expr && ts.isStringLiteralLike(expr)) return expr.text;
-    if (expr && ts.isNumericLiteral(expr)) return expr.text;
-    return ""; // Never publish JS identifiers, code or guessed dynamic values.
+// Evaluate only literal editorial data; never execute application code during export.
+function literal(node, bindings = {}) {
+  if (!node) return undefined;
+  if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) return node.text;
+  if (ts.isIdentifier(node)) return bindings[node.text];
+  if (ts.isAsExpression(node) || ts.isParenthesizedExpression(node)) return literal(node.expression, bindings);
+  if (ts.isArrayLiteralExpression(node)) return node.elements.map(n => literal(n, bindings));
+  if (ts.isObjectLiteralExpression(node)) return Object.fromEntries(node.properties.filter(ts.isPropertyAssignment).map(p => [p.name.getText(), literal(p.initializer, bindings)]));
+  if (ts.isPropertyAccessExpression(node)) return literal(node.expression, bindings)?.[node.name.text];
+  if (ts.isElementAccessExpression(node)) return literal(node.expression, bindings)?.[literal(node.argumentExpression, bindings)];
+  return undefined;
+}
+function mapChildren(expr, bindings, visit) {
+  if (!expr || !ts.isCallExpression(expr) || !ts.isPropertyAccessExpression(expr.expression) || expr.expression.name.text !== "map") return;
+  const data = literal(expr.expression.expression, bindings), callback = expr.arguments[0];
+  if (!Array.isArray(data) || !callback || !ts.isArrowFunction(callback)) return;
+  const name = callback.parameters[0]?.name;
+  for (const item of data) {
+    const next = { ...bindings };
+    if (name && ts.isIdentifier(name)) next[name.text] = item;
+    if (name && ts.isArrayBindingPattern(name)) name.elements.forEach((n, i) => { if (ts.isBindingElement(n)) next[n.name.getText()] = item?.[i]; });
+    visit(callback.body, next);
   }
-  if (ts.isJsxElement(node) || ts.isJsxFragment(node)) return node.children.map(inline).join("");
+}
+
+function inline(node, bindings = {}) {
+  if (ts.isJsxText(node)) return escapeHtml(node.text.replace(/\s+/g, " "));
+  if (ts.isJsxExpression(node)) {
+    const value = literal(node.expression, bindings);
+    return typeof value === "string" || typeof value === "number" ? escapeHtml(value) : ""; // Never publish JS identifiers, code or guessed dynamic values.
+  }
+  if (ts.isJsxElement(node) || ts.isJsxFragment(node)) {
+    const text = node.children.map(n => inline(n, bindings)).join("");
+    if (ts.isJsxFragment(node)) return text;
+    const tag = node.openingElement.tagName.getText();
+    if (["strong", "em", "code"].includes(tag)) return `<${tag}>${text}</${tag}>`;
+    if (["a", "Link"].includes(tag)) {
+      const attr = node.openingElement.attributes.properties.find(p => ts.isJsxAttribute(p) && ["href", "to"].includes(p.name.getText()));
+      const href = attr?.initializer && ts.isStringLiteral(attr.initializer) ? attr.initializer.text : null;
+      if (href && /^(https?:\/\/|\/(?!\/))/.test(href)) return `<a href="${escapeHtml(href)}">${text}</a>`;
+    }
+    return text;
+  }
   return "";
 }
 
@@ -52,24 +86,51 @@ export function extractArticleHtml(file) {
   if (!file || !fs.existsSync(file)) return "";
   const out = [];
   const tags = new Set(["h2", "h3", "p", "ul", "ol", "li", "blockquote", "table", "thead", "tbody", "tr", "td", "th"]);
-  const visit = (node) => {
+  const source = parse(file);
+  const constants = {};
+  const collect = node => {
+    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name)) {
+      const value = literal(node.initializer, constants);
+      if (value !== undefined) constants[node.name.text] = value;
+    }
+    ts.forEachChild(node, collect);
+  };
+  collect(source);
+  const visit = (node, bindings = constants) => {
+    if (ts.isJsxExpression(node)) {
+      mapChildren(node.expression, bindings, visit);
+      return;
+    }
     if (ts.isJsxElement(node)) {
       const tag = node.openingElement.tagName.getText();
       if (tags.has(tag)) {
         if (["ul", "ol", "table", "thead", "tbody", "tr"].includes(tag)) {
           out.push(`<${tag}>`);
-          node.children.forEach(visit);
+          node.children.forEach(n => visit(n, bindings));
           out.push(`</${tag}>`);
         } else {
-          const text = node.children.map(inline).join("").trim();
-          if (text) out.push(`<${tag}>${escapeHtml(text)}</${tag}>`);
+          const text = node.children.map(n => inline(n, bindings)).join("").trim();
+          if (text) out.push(`<${tag}>${text}</${tag}>`);
         }
         return;
       }
     }
-    ts.forEachChild(node, visit);
+    ts.forEachChild(node, n => visit(n, bindings));
   };
-  visit(parse(file));
+  visit(source);
+  const refs = [];
+  const sources = (node) => {
+    if (ts.isObjectLiteralExpression(node)) {
+      const values = {};
+      for (const prop of node.properties) {
+        if (ts.isPropertyAssignment(prop) && ts.isStringLiteralLike(prop.initializer)) values[prop.name.getText()] = prop.initializer.text;
+      }
+      if (values.url && values.title && /^https?:\/\//.test(values.url)) refs.push(`<li><a href="${escapeHtml(values.url)}">${escapeHtml(values.title)}</a></li>`);
+    }
+    ts.forEachChild(node, sources);
+  };
+  sources(source);
+  if (refs.length) out.push(`<section><h2>Fontes e referências</h2><ul>${refs.join("")}</ul></section>`);
   return out.join("");
 }
 

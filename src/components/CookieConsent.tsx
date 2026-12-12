@@ -18,7 +18,12 @@ const CookieConsent = () => {
       setAdvertising(readChoice("advertising") === "granted");
       void needsAnswer(["analytics", "advertising"]).then((show) => { if (active) setIsVisible(show); });
     };
-    const open = () => { refresh(); setSettings(true); setIsVisible(true); };
+    const open = () => {
+      setAnalytics(readChoice("analytics") === "granted");
+      setAdvertising(readChoice("advertising") === "granted");
+      setSettings(true);
+      setIsVisible(true);
+    };
     refresh();
     window.addEventListener("open-cookie-settings", open);
     const unsubscribe = onConsentChange(refresh);
