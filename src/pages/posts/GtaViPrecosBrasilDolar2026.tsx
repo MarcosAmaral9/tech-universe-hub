@@ -69,10 +69,10 @@ const GtaViPrecosBrasilDolar2026 = () => {
       <div className="prose prose-lg dark:prose-invert max-w-none">
         <GtaViLaunchUpdate />
         <p className="lead text-xl text-muted-foreground">
-          O preço de <strong>Grand Theft Auto VI</strong> deixou de ser especulação. Em 24 de junho de 2026 a Rockstar
-          Games confirmou os valores oficiais e, à meia-noite do dia 25 de junho, as três principais lojas digitais —
-          PlayStation Store, Xbox Store e Rockstar Store — abriram a pré-venda mundial. Para o jogador brasileiro, isso
-          significa números concretos para colocar no orçamento, sem precisar adivinhar conversão de câmbio.
+          O orçamento para <strong>Grand Theft Auto VI</strong> depende da edição, da plataforma e da loja.
+          Os valores citados neste guia são referências editoriais e não constituem oferta de venda.
+          Antes de comprar, confirme preço, conteúdo da edição, impostos e condições de pagamento
+          diretamente na página do produto da sua plataforma.
         </p>
 
         <div className="not-prose my-6 rounded-xl border border-pink-500/40 bg-pink-500/10 p-5 flex flex-col gap-2">
@@ -82,7 +82,7 @@ const GtaViPrecosBrasilDolar2026 = () => {
           <ul className="text-sm leading-relaxed list-disc list-inside space-y-1 text-foreground/90">
             <li><strong>Standard Edition:</strong> US$ 79,99 nos EUA / <strong>R$ 449,90</strong> no Brasil (PS Store e Xbox Store).</li>
             <li><strong>Ultimate Edition:</strong> US$ 99,99 nos EUA / <strong>R$ 549,90</strong> no Brasil.</li>
-            <li><strong>Pré-venda aberta:</strong> meia-noite de 25 de junho de 2026, horário local.</li>
+            <li><strong>Disponibilidade:</strong> consulte a loja da sua plataforma.</li>
             <li><strong>Pré-carregamento (preload):</strong> confira a disponibilidade na loja da sua plataforma.</li>
             <li><strong>Lançamento mundial:</strong> 19 de novembro de 2026 — PS5 e Xbox Series X|S.</li>
           </ul>
@@ -103,7 +103,7 @@ const GtaViPrecosBrasilDolar2026 = () => {
           As duas edições anunciadas pela Rockstar são <strong>Standard</strong> e <strong>Ultimate</strong>. A versão
           física de mídia comercializada nos varejistas oficiais (Amazon, Kabum, PS Direct e parceiros) não contém
           disco: a caixa traz apenas um voucher de resgate na loja digital do console correspondente. O preço, tanto na
-          PlayStation Store quanto na Xbox Store brasileiras, é idêntico em qualquer canal.
+          PlayStation Store quanto na Xbox Store brasileiras, pode variar por canal, região e promoção.
         </p>
         <div className="not-prose my-6 overflow-x-auto rounded-xl border border-pink-500/20">
           <table className="w-full text-sm bg-card table-fixed">

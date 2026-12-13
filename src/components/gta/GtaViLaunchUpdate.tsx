@@ -17,12 +17,8 @@ const status = [
 ];
 
 const gameplay = [
-  { t: "Troca entre Jason e Lucia", d: "A troca acontece durante a ação, até no meio de perseguições. Algumas missões são jogadas com só um dos dois." },
-  { t: "Seis estrelas de procurado", d: "A polícia procura pela descrição: rosto, roupa e carro. Queimar ou trocar o veículo apaga a pista do carro." },
-  { t: "Foco no combate", d: "Uma barra roxa deixa o tempo mais lento e marca pontos fracos, como o Dead Eye de Red Dead Redemption 2." },
-  { t: "Assaltos e roubo de carros", d: "Dá para roubar lojas, joalherias e caixas. O carro pode ser aberto em silêncio ou com o vidro quebrado." },
-  { t: "Dinheiro perdido", d: "O dinheiro que o personagem carrega se perde quando ele morre. Depositar no caixa eletrônico virou estratégia." },
-  { t: "Mundo e rádio", d: "Leonida tem seis regiões, rádios de vários estilos e, pela primeira vez, podcasts que tocam no celular, também a pé." },
+  { t: "Jason e Lucia", d: "A história acompanha Jason Duval e Lucia Caminos. Os detalhes dos protagonistas devem ser conferidos no material oficial da Rockstar." },
+  { t: "Vice City e Leonida", d: "Vice City faz parte do estado fictício de Leonida. As localidades apresentadas no material oficial ajudam a contextualizar a ambientação." },
 ];
 
 export default function GtaViLaunchUpdate() {
@@ -41,7 +37,7 @@ export default function GtaViLaunchUpdate() {
         ))}
       </ul>
       <h3 className="mt-6 flex items-center gap-2 text-lg font-bold text-foreground">
-        <Gamepad2 className="h-5 w-5 text-secondary" /> Mecânicas descritas pela imprensa especializada
+        <Gamepad2 className="h-5 w-5 text-secondary" /> Protagonistas e ambientação
       </h3>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {gameplay.map((g) => (
@@ -54,9 +50,11 @@ export default function GtaViLaunchUpdate() {
       <p className="mt-5 flex gap-2 text-xs text-muted-foreground leading-relaxed">
         <ShieldAlert className="h-4 w-4 shrink-0" />
         <span>
-          Desempenho: 30 quadros por segundo nos consoles. Segundo a Digital Foundry, PS5 e PS5 Pro usam base 1440p;
-          no Pro o PSSR deixa a imagem perto de 4K. Fontes: Rockstar Games, Take-Two, PlayStation Blog, Xbox Wire,
-          Digital Foundry e lojas oficiais brasileiras.
+          Desempenho depende da plataforma e da versão do jogo; não apresentamos resolução, taxa de quadros
+          ou mecânicas específicas como confirmadas sem referência técnica identificável.
+          Consulte <a className="underline" href="https://www.rockstargames.com/VI/out-now" target="_blank" rel="noopener noreferrer">Rockstar Games</a>,
+          <a className="underline" href="https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records" target="_blank" rel="noopener noreferrer">o comunicado da Take-Two</a> e
+          <a className="underline" href="https://www.metacritic.com/game/grand-theft-auto-vi/" target="_blank" rel="noopener noreferrer">Metacritic</a>.
         </span>
       </p>
     </aside>

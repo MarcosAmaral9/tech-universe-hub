@@ -24,8 +24,10 @@
 - [x] Refazer capa de Hamefura com personagens fiéis à imagem de referência
 
 ## Correções para revisão do AdSense
-- [ ] Gerar e validar conteúdo editorial estático e navegação nos HTMLs da Hostinger.
-- [ ] Conectar consentimento por finalidade, recusa e reabertura; testar na prévia.
-- [ ] Corrigir informações legais e recomendações de leitura não licenciada.
-- [ ] Revisar alegações editoriais prioritárias sem fonte confirmada.
+- [x] Gerar texto estático dos 255 artigos e navegação; geradores e leitura sem JavaScript testados em ambiente local (não em produção).
+- [x] Conectar consentimento por finalidade, recusa e reabertura; testado na prévia desktop/mobile.
+- [x] Corrigir informações legais e recomendações de leitura não licenciada, inclusive metadados.
+- [x] Revisar alegações prioritárias em GTA VI, Solo Leveling e tributação de FIIs; retirar afirmações sem comprovação e contradições identificadas.
 - [ ] Enviar a versão final à Hostinger e solicitar nova avaliação (depende do proprietário).
+
+- [ ] Confirmar relatos pessoais atribuídos ao autor e fontes primárias das demais alegações da biblioteca (depende dos relatos reais de Marcos; revisão integral não foi feita nesta etapa).

@@ -28,6 +28,21 @@ describe("texto editorial para visitantes sem JavaScript", () => {
       expect(html.replace(/<[^>]+>/g, "").length, post.slug).toBeGreaterThan(500);
     }
   });
+  it("preserva valores de tabelas geradas por dados literais", () => {
+    const dir = mkdtempSync(join(tmpdir(), "static-table-"));
+    const file = join(dir, "Article.tsx");
+    try {
+      writeFileSync(file, `const rows = [{label:"Standard",price:"R$ 449,90"}]; export default () => <table><tbody>{rows.map(r => <tr><td>{r.label}</td><td>{r.price}</td></tr>)}</tbody></table>`);
+      expect(extractArticleHtml(file)).toContain("<tr><td>Standard</td><td>R$ 449,90</td></tr>");
+    } finally { rmSync(dir, { recursive: true }); }
+  });
+  it("inclui os quadros compartilhados usados no artigo", () => {
+    const routes = buildRouteMap(process.cwd());
+    const html = extractArticleHtml(routes["/post/gta-vi-precos-brasil-dolar-real-2026"]);
+    expect(html).toContain("Protagonistas e ambientação");
+    expect(html).toContain("Jason Duval");
+    expect(html).toContain('href="https://www.rockstargames.com/VI/out-now"');
+  });
   it("o HTML tem navegação utilizável sem scripts", () => {
     const html = staticShell("<article><h1>Guia</h1><p>Texto real</p></article>");
     expect(html).toContain('href="/arquivo"');

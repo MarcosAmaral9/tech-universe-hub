@@ -82,7 +82,10 @@ function inline(node, bindings = {}) {
   return "";
 }
 
-export function extractArticleHtml(file) {
+export function extractArticleHtml(file, selectedName = null, seen = new Set()) {
+  const key = `${file}:${selectedName}`;
+  if (seen.has(key)) return "";
+  seen.add(key);
   if (!file || !fs.existsSync(file)) return "";
   const out = [];
   const tags = new Set(["h2", "h3", "p", "ul", "ol", "li", "blockquote", "table", "thead", "tbody", "tr", "td", "th"]);
@@ -96,7 +99,23 @@ export function extractArticleHtml(file) {
     ts.forEachChild(node, collect);
   };
   collect(source);
+  const components = {};
+  for (const node of source.statements) {
+    if (!ts.isImportDeclaration(node) || !ts.isStringLiteral(node.moduleSpecifier)) continue;
+    const module = node.moduleSpecifier.text;
+    if (!["@/components/gta/GtaViLaunchUpdate", "@/components/solo/SoloLevelingUpdate2026"].includes(module)) continue;
+    const root = path.resolve(file).split(`${path.sep}src${path.sep}`)[0];
+    const importedFile = path.join(root, "src", module.slice(2) + ".tsx");
+    if (node.importClause?.name) components[node.importClause.name.text] = [importedFile, "default"];
+    const bindings = node.importClause?.namedBindings;
+    if (bindings && ts.isNamedImports(bindings)) for (const e of bindings.elements) components[e.name.text] = [importedFile, e.propertyName?.text ?? e.name.text];
+  }
   const visit = (node, bindings = constants) => {
+    if (ts.isJsxSelfClosingElement(node)) {
+      const component = components[node.tagName.getText()];
+      if (component) out.push(extractArticleHtml(component[0], component[1], seen));
+      return;
+    }
     if (ts.isJsxExpression(node)) {
       mapChildren(node.expression, bindings, visit);
       return;
@@ -117,7 +136,12 @@ export function extractArticleHtml(file) {
     }
     ts.forEachChild(node, n => visit(n, bindings));
   };
-  visit(source);
+  if (selectedName) {
+    for (const node of source.statements) {
+      if (ts.isFunctionDeclaration(node) && (node.name?.text === selectedName || (selectedName === "default" && node.modifiers?.some(m => m.kind === ts.SyntaxKind.DefaultKeyword)))) visit(node);
+      if (ts.isVariableStatement(node)) for (const d of node.declarationList.declarations) if (d.name.getText() === selectedName) visit(d.initializer);
+    }
+  } else visit(source);
   const refs = [];
   const sources = (node) => {
     if (ts.isObjectLiteralExpression(node)) {

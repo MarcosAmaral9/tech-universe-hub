@@ -9,7 +9,7 @@ import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postLi
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT     = path.resolve(__dirname, "..");
-const DIST     = path.resolve(ROOT, "dist");
+const DIST = process.env.STATIC_OUTPUT_DIR ? path.resolve(process.env.STATIC_OUTPUT_DIR) : path.resolve(ROOT, "dist");
 const BASE_URL = "https://viciocode.com";
 const SITE     = "VICIO<CODE>";
 

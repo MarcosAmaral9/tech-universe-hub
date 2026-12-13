@@ -10,3 +10,6 @@
 - Release PHP API changes through a controlled Hostinger upload with private rollback backups alongside matching frontend revisions because the automated FTP deployment deliberately preserves `api.php`.
 - Keep weekly ranking failures distinct from empty results and retain validated rankings with a stale notice because service outages must not erase real reading counts.
 - Start Google OAuth before database initialization; keep account lookup and session issuance database-backed because authorization URL generation must not depend on unrelated MySQL availability.- Article heading/body/box font sizes come from the unlayered "Padrão tipográfico" block at the end of `src/index.css` (CSS variables); do not size article h2/h3 per post, because one site-wide standard must override per-article utilities.
+
+- Generate crawlable editorial HTML from the same TSX and post registry, preserving literal data, links and references; fail on missing article text to prevent empty Hostinger pages.
+- Keep analytics/advertising consent per purpose in `src/lib/consent.ts`, before external tags; use the AdSense ownership meta tag during review and keep ad units disabled until approval.

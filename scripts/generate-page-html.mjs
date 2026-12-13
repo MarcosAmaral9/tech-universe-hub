@@ -19,7 +19,7 @@ import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postLi
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const DIST = path.resolve(ROOT, "dist");
+const DIST = process.env.STATIC_OUTPUT_DIR ? path.resolve(process.env.STATIC_OUTPUT_DIR) : path.resolve(ROOT, "dist");
 const BASE_URL = "https://viciocode.com";
 const SITE = "VICIO&lt;CODE&gt;";
 const OG_DEFAULT = `${BASE_URL}/og-image.png`;
@@ -173,15 +173,10 @@ for (const p of allPaths) {
 }
 
 // ── 5. Home: garante canonical self-referencial no index.html ────────────────
-if (!/<link rel="canonical"/.test(indexHtml)) {
-  fs.writeFileSync(
-    path.join(DIST, "index.html"),
-    indexHtml.replace("</head>", `  <link rel="canonical" href="${BASE_URL}/" />\n</head>`)
-      .replace('<div id="root"></div>', `<div id="root">${staticShell(`<h1>VICIO&lt;CODE&gt; — IA, Finanças, Geek e Otaku</h1>${postListing(posts.slice(0, 20))}`)}</div>`),
-    "utf8"
-  );
-  console.log("✅ canonical adicionado a dist/index.html");
-}
+let homeHtml = indexHtml;
+if (!/<link rel="canonical"/.test(homeHtml)) homeHtml = homeHtml.replace("</head>", `  <link rel="canonical" href="${BASE_URL}/" />\n</head>`);
+homeHtml = homeHtml.replace('<div id="root"></div>', `<div id="root">${staticShell(`<h1>VICIO&lt;CODE&gt; — IA, Finanças, Geek e Otaku</h1>${postListing(posts.slice(0, 20))}`)}</div>`);
+fs.writeFileSync(path.join(DIST, "index.html"), homeHtml, "utf8");
 
 console.log(`✅ Generated ${written} page HTML files (rotas estáticas + tags)`);
 if (missing.length) {
