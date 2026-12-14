@@ -184,6 +184,11 @@ const PAGE_META: Record<string, { title: string; description: string; keywords: 
     description: "Guia completo da região Crimson Desert: Forebearer's Barrens, Urdavah, Tashkalp, bosses Tarandus, Muskan, Priscus e Crookrock Walker, lore das civilizações extintas e Spires of Ringing Truth.",
     keywords: "Crimson Desert região, Forebearer's Barrens, Urdavah oásis, Tashkalp ruínas, Tarandus boss, Muskan boss, Priscus Ancient, Crookrock Walker, Spire of Ringing Truth, deserto Pywel, nordeste Pywel, civilização extinta Crimson Desert",
   },
+  "/geek/star-wars": {
+    title: "Portal Star Wars",
+    description: "Guias de Star Wars: A Guerra dos Clones, Star Wars Outlaws, Jedi e Sith, facções, planetas, temporadas e onde assistir ou jogar.",
+    keywords: "Star Wars, A Guerra dos Clones, The Clone Wars, Star Wars Outlaws, Jedi, Sith, Lucasfilm, Disney+, Anakin Skywalker, Ahsoka Tano, planetas Star Wars, ordem para assistir Star Wars",
+  },
   "/geek/crimson-desert": {
     title: "Portal Crimson Desert",
     description: "Tudo sobre Crimson Desert da Pearl Abyss: guia completo, combate, BlackSpace Engine e edições com preços em reais.",
@@ -1369,6 +1374,7 @@ const DynamicSEO = ({ forceNoindex = false, feedUrl }: DynamicSEOProps = {}) => 
       { label: "Avatar",           path: "/geek/avatar",          prefixes: ["avatar-"] },
       { label: "Assassin's Creed", path: "/geek/assassins-creed", prefixes: ["ac-"] },
       { label: "Crimson Desert",   path: "/geek/crimson-desert",  prefixes: ["crimson-desert-"] },
+      { label: "Star Wars",        path: "/geek/star-wars",       prefixes: ["star-wars-"] },
       { label: "TenSura",          path: "/otaku/tensura",        prefixes: ["tensura-"] },
       { label: "Overlord",         path: "/otaku/overlord",       prefixes: ["overlord-"] },
     ];

@@ -347,6 +347,7 @@ const BannerlordMelhoresTropas       = lazy(() => import("./pages/posts/Bannerlo
 const BannerlordTerritoriosFaccoes   = lazy(() => import("./pages/posts/BannerlordTerritoriosFaccoes"));
 const BannerlordWarSailsExpansao     = lazy(() => import("./pages/posts/BannerlordWarSailsExpansao"));
 const BannerlordModsEssenciais       = lazy(() => import("./pages/posts/BannerlordModsEssenciais"));
+const StarWarsPortal = lazy(() => import("./pages/posts/StarWarsPortal"));
 const GtaViPortal                    = lazy(() => import("./pages/posts/GtaViPortal"));
 const GtaViPreVendaEdicoes2026       = lazy(() => import("./pages/posts/GtaViPreVendaEdicoes2026"));
 const GtaViPrecosBrasilDolar2026     = lazy(() => import("./pages/posts/GtaViPrecosBrasilDolar2026"));
@@ -412,6 +413,7 @@ const App = () => (
                 <Route path="/otaku/overlord" element={<OverlordPortal />} />
                 <Route path="/geek/assassins-creed" element={<AssassinsCreedPortal />} />
                 <Route path="/geek/crimson-desert" element={<CrimsonDesertPortal />} />
+                <Route path="/geek/star-wars" element={<StarWarsPortal />} />
                 <Route path="/geek/bannerlord" element={<BannerlordPortal />} />
                 <Route path="/post/bannerlord-guia-completo-2026" element={<BannerlordGuiaCompleto />} />
                 <Route path="/post/bannerlord-culturas-reinos-calradia-2026" element={<BannerlordCulturasReinos />} />

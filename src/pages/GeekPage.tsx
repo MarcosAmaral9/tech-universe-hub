@@ -8,6 +8,7 @@ import DynamicSEO from "@/components/DynamicSEO";
 import { AdInArticle } from "@/components/AdSense";
 import OfflineFilterButton from "@/components/OfflineFilterButton";
 import { useOfflinePosts } from "@/hooks/useOfflinePosts";
+import starWarsPortalImg from "@/assets/star-wars-guerra-dos-clones-guia-2026.webp";
 import crimsonDesertHeroImg from "@/assets/crimson-desert-hero.webp";
 import avatarPortalBannerImg from "@/assets/avatar-portal-banner.webp";
 import acPortalImg from "@/assets/assassins-creed-portal.webp";
@@ -156,6 +157,14 @@ const GeekPage = () => {
               description="Painel completo da Rockstar — pré-venda, preços, plataformas, mecânicas, trailers e o mapa de Leonida."
               badge="🔥 Destaque"
               badgeColor="bg-pink-900/80 text-pink-300 border border-pink-700/50"
+            />
+            <SpecialPortalCard
+              to="/geek/star-wars"
+              image={starWarsPortalImg}
+              title="Star Wars"
+              description="Guias da galáxia: A Guerra dos Clones, Star Wars Outlaws, facções, planetas e onde assistir."
+              badge="⭐ Novo"
+              badgeColor="bg-yellow-900/80 text-yellow-300 border border-yellow-700/50"
             />
             <SpecialPortalCard
               to="/geek/bannerlord"

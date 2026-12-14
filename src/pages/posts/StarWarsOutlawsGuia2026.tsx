@@ -73,7 +73,7 @@ const StarWarsOutlawsGuia2026 = () => {
 
   return (
     <article className="container py-8 max-w-4xl mx-auto">
-      <BackNavigation category="geek" />
+      <BackNavigation category="geek" portalPath="/geek/star-wars" portalLabel="Portal Star Wars" />
 
       <header className="mb-8">
         <div className="flex flex-wrap items-center gap-2 mb-4">
