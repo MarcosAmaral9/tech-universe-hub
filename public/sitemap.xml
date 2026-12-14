@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   Sitemap do VICIO<CODE> — viciocode.com
-  Gerado automaticamente em: 2026-11-09
-  Total de URLs: 331 (28 páginas + 249 posts + 54 tags)
+  Gerado automaticamente em: 2026-12-14
+  Total de URLs: 337 (28 páginas + 255 posts + 54 tags)
 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -144,6 +144,42 @@
     <loc>https://viciocode.com/instalar</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/star-wars-a-guerra-dos-clones-guia-completo-temporadas-planetas-2026</loc>
+    <lastmod>2026-12-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/influencia-financeira-china-brasil-portos-energia-ferrovias-2026</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/por-voce-pursuit-of-jade-netflix-elenco-dublagem-2026</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/a-noiva-da-presilha-dourada-netflix-elenco-dublagem-2026</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/star-wars-outlaws-guia-precos-edicoes-requisitos-2026</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://viciocode.com/post/carros-combustao-queda-precos-eletricos-chineses-2026</loc>
+    <lastmod>2026-11-27</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://viciocode.com/post/todo-mundo-odeia-o-chris-guia-temporadas-onde-assistir-2026</loc>

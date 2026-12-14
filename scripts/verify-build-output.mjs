@@ -36,6 +36,18 @@ for (const f of ["index.html", "sitemap.xml", "sitemap-images.xml", "robots.txt"
   if (!exists(f)) errors.push(`dist/${f} ausente`);
 }
 
+// ── 1b) Nada de http:// ou www. do próprio domínio nos arquivos de SEO ────
+for (const f of ["sitemap.xml", "sitemap-images.xml", "robots.txt", "index.html"]) {
+  if (!exists(f)) continue;
+  const txt = read(f);
+  if (/http:\/\/(www\.)?viciocode\.com/i.test(txt) || /https?:\/\/www\.viciocode\.com/i.test(txt)) {
+    errors.push(`dist/${f} contém http:// ou www.viciocode.com — use https://viciocode.com`);
+  }
+}
+if (exists(".htaccess") && !/RewriteRule \^ https:\/\/viciocode\.com/.test(read(".htaccess"))) {
+  errors.push("dist/.htaccess sem redirecionamento para https://viciocode.com");
+}
+
 // ── 2) Slugs em posts.ts ──────────────────────────────────────────────────
 const postsSrc = fs.readFileSync(path.resolve(ROOT, "src/data/posts.ts"), "utf8");
 const slugs = [...postsSrc.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);

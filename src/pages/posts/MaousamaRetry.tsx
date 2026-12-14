@@ -212,7 +212,7 @@ const MaousamaRetry = () => {
           },
           {
             title: "Studio Hibari — Site oficial",
-            url: "http://www.hibari-anime.com/",
+            url: "https://www.hibari-anime.com/",
             publisher: "Studio Hibari",
             accessedAt: "Maio 2026"
           },

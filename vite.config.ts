@@ -181,6 +181,15 @@ function htaccessPlugin(): Plugin {
   RewriteEngine On
   RewriteBase /
 
+  # Canonicalização: www e http → https://viciocode.com em um único 301
+  RewriteCond %{HTTP_HOST} ^www\\.viciocode\\.com\\.?(:\\d+)?$ [NC,OR]
+  RewriteCond %{SERVER_NAME} ^www\\.viciocode\\.com$ [NC]
+  RewriteRule ^ https://viciocode.com%{REQUEST_URI} [R=301,L,NE]
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^localhost [NC]
+  RewriteRule ^ https://viciocode.com%{REQUEST_URI} [R=301,L,NE]
+
   # Excluir arquivos PHP do SPA fallback (com ou sem query string)
   RewriteRule ^api\\.php$ - [L,QSA]
   RewriteRule ^google-auth\\.php$ - [L,QSA]
