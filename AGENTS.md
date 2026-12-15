@@ -14,3 +14,5 @@
 - Generate crawlable editorial HTML from the same TSX and post registry, preserving literal data, links and references; fail on missing article text to prevent empty Hostinger pages.
 - Keep analytics/advertising consent per purpose in `src/lib/consent.ts`, before external tags; use the AdSense ownership meta tag during review and keep ad units disabled until approval.
 - Generate redirect rules in the `vite.config.ts` htaccess plugin, because it overwrites `public/.htaccess` in `dist/`.
+
+- Populate the Star Wars portal from post slugs beginning with `star-wars-`, including its static listing, so new articles appear without duplicating records.

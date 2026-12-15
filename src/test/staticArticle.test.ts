@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell } from "../../scripts/lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postListing } from "../../scripts/lib-static-article.mjs";
 
 describe("texto editorial para visitantes sem JavaScript", () => {
   it("escapa conteúdo, preserva referências e não publica código", () => {
@@ -48,5 +48,20 @@ describe("texto editorial para visitantes sem JavaScript", () => {
     expect(html).toContain('href="/arquivo"');
     expect(html).toContain('href="/privacidade"');
     expect(html).toContain('href="/contato"');
+  });
+});
+
+
+describe("portal Star Wars", () => {
+  it("lista os dois guias Star Wars sem incluir artigos de outras franquias", () => {
+    const posts = readStaticPosts(process.cwd());
+    const selection = posts.filter(post => post.slug.startsWith("star-wars-"));
+    expect(selection.map(post => post.slug)).toEqual(expect.arrayContaining([
+      "star-wars-a-guerra-dos-clones-guia-completo-temporadas-planetas-2026",
+      "star-wars-outlaws-guia-precos-edicoes-requisitos-2026",
+    ]));
+    const html = postListing(selection);
+    expect(html).toContain('href="/post/star-wars-outlaws-guia-precos-edicoes-requisitos-2026"');
+    expect(html).not.toContain('href="/post/avatar-');
   });
 });

@@ -31,3 +31,7 @@
 - [ ] Enviar a versão final à Hostinger e solicitar nova avaliação (depende do proprietário).
 
 - [ ] Confirmar relatos pessoais atribuídos ao autor e fontes primárias das demais alegações da biblioteca (depende dos relatos reais de Marcos; revisão integral não foi feita nesta etapa).
+
+## Portal Star Wars
+- [x] Criar portal, cartão na categoria Geek, navegação dos artigos e metadados.
+- [x] Conferir portal na prévia desktop/celular e listagem estática.

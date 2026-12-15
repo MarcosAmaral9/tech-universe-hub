@@ -162,6 +162,7 @@ for (const p of allPaths) {
   const category = { "/ia": "ia", "/financas": "invest", "/geek": "geek", "/otaku": "otaku" }[p];
   const selection = category ? posts.filter(post => post.category === category) :
     p.startsWith("/tag/") ? posts.filter(post => post.subtopic === p.slice(5)) :
+    p === "/geek/star-wars" ? posts.filter(post => post.slug.startsWith("star-wars-")) :
     p === "/arquivo" ? posts : [];
   const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${postListing(selection)}`;
   const html = stripped.replace("</head>", `${inject}\n  </head>`)
