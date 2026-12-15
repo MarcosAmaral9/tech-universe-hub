@@ -43,7 +43,7 @@ const SpecialPortalCard = ({ to, image, title, description, badge, badgeColor }:
     to={to}
     className="group relative rounded-2xl overflow-hidden border border-border hover:border-geek/50 transition-all duration-300 hover:shadow-lg hover:shadow-geek/10"
   >
-    <div className="relative h-44 overflow-hidden">
+    <div className="relative h-44 overflow-hidden sm:h-52">
       <img
         src={image}
         alt={title}
@@ -149,7 +149,7 @@ const GeekPage = () => {
           <h2 className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-4">
             🎮 Painéis Especiais
           </h2>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <SpecialPortalCard
               to="/geek/gta-vi"
               image={gtaViPortalImg}
