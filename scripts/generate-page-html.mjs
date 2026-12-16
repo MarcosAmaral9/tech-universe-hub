@@ -15,7 +15,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postListing } from "./lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, readStarWarsCatalog, starWarsCatalogHtml, staticShell, postListing } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -164,7 +164,8 @@ for (const p of allPaths) {
     p.startsWith("/tag/") ? posts.filter(post => post.subtopic === p.slice(5)) :
     p === "/geek/star-wars" ? posts.filter(post => post.slug.startsWith("star-wars-")) :
     p === "/arquivo" ? posts : [];
-  const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${postListing(selection)}`;
+  const catalogHtml = p === "/geek/star-wars" ? starWarsCatalogHtml(readStarWarsCatalog(ROOT)) : "";
+  const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${catalogHtml}${postListing(selection)}`;
   const html = stripped.replace("</head>", `${inject}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${staticShell(content)}</div>`);
   const outFile = path.join(DIST, `${p.replace(/^\//, "")}.html`);

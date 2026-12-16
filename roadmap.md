@@ -35,3 +35,6 @@
 ## Portal Star Wars
 - [x] Criar portal, cartão na categoria Geek, navegação dos artigos e metadados.
 - [x] Conferir portal na prévia desktop/celular e listagem estática.
+- [ ] Verificar em fontes oficiais datas, créditos, estúdios, plataformas e situação de filmes, séries e animações.
+- [ ] Ampliar o portal com números, história, direitos, catálogo por formato, fontes e comentários.
+- [ ] Gerar o catálogo no HTML estático, adicionar testes e validar desktop, celular e leitura sem JavaScript.

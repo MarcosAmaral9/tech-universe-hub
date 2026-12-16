@@ -36,6 +36,57 @@ export function readStaticPosts(root) {
   return posts;
 }
 
+/** Read the same literal catalog used by the portal; never execute application code. */
+export function readStarWarsCatalog(root) {
+  const source = parse(path.join(root, "src/data/starWarsCatalog.ts"));
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const declaration of statement.declarationList.declarations) {
+      if (declaration.name.getText() === "starWarsCatalog") {
+        const catalog = literal(declaration.initializer);
+        if (!Array.isArray(catalog)) throw new Error("Catálogo Star Wars não contém dados literais");
+        return catalog;
+      }
+    }
+  }
+  throw new Error("Catálogo Star Wars não encontrado");
+}
+
+const starWarsDate = value => {
+  if (!value) return "";
+  const [year, month, day] = value.split("-").map(Number);
+  const months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  return `${day} de ${months[month - 1]} de ${year}`;
+};
+
+export function starWarsCatalogHtml(items) {
+  const groups = [
+    ["film", "Filmes"],
+    ["live-action", "Séries live-action"],
+    ["animation", "Animações e especiais"],
+  ];
+  return groups.map(([format, label]) => {
+    const entries = items.filter(item => item.format === format);
+    const content = entries.map(item => {
+      const title = item.titlePt ? `${item.titlePt} (${item.title})` : item.title;
+      const details = [
+        `Estreia: ${item.releaseDate}`,
+        item.endDate && `Encerramento: ${item.endDate}`,
+        item.duration && `Duração: ${item.duration}`,
+        item.seasons && `Temporadas: ${item.seasons}`,
+        item.episodes && `Episódios: ${item.episodes}`,
+        item.director && `Direção: ${item.director}`,
+        item.creator && `Criação/showrunner: ${item.creator}`,
+        `Produção: ${item.studio}`,
+        `Plataforma ou estreia original: ${item.platform}`,
+        `Situação: ${item.statusLabel}`,
+      ].filter(Boolean).map(value => escapeHtml(value)).join("</p><p>");
+      return `<section><h3>${escapeHtml(title)}</h3><p>${details}</p><p><a href="${escapeHtml(item.officialUrl)}">Fonte oficial do título</a></p></section>`;
+    }).join("");
+    return `<section><h2>${label}</h2>${content}</section>`;
+  }).join("");
+}
+
 // Evaluate only literal editorial data; never execute application code during export.
 function literal(node, bindings = {}) {
   if (!node) return undefined;

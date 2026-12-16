@@ -185,9 +185,9 @@ const PAGE_META: Record<string, { title: string; description: string; keywords: 
     keywords: "Crimson Desert região, Forebearer's Barrens, Urdavah oásis, Tashkalp ruínas, Tarandus boss, Muskan boss, Priscus Ancient, Crookrock Walker, Spire of Ringing Truth, deserto Pywel, nordeste Pywel, civilização extinta Crimson Desert",
   },
   "/geek/star-wars": {
-    title: "Portal Star Wars",
-    description: "Guias de Star Wars: A Guerra dos Clones, Star Wars Outlaws, Jedi e Sith, facções, planetas, temporadas e onde assistir ou jogar.",
-    keywords: "Star Wars, A Guerra dos Clones, The Clone Wars, Star Wars Outlaws, Jedi, Sith, Lucasfilm, Disney+, Anakin Skywalker, Ahsoka Tano, planetas Star Wars, ordem para assistir Star Wars",
+    title: "Portal Star Wars: Filmes, Séries e Animações",
+    description: "Catálogo Star Wars com datas de lançamento, criadores, estúdios, direitos da Lucasfilm e Disney, filmes, séries, animações e guias do site.",
+    keywords: "Star Wars, filmes Star Wars, séries Star Wars, animações Star Wars, datas de lançamento Star Wars, George Lucas, Lucasfilm, Disney, Disney+, A Guerra dos Clones, The Mandalorian, Ahsoka, Star Wars Outlaws, ordem para assistir Star Wars",
   },
   "/geek/crimson-desert": {
     title: "Portal Crimson Desert",

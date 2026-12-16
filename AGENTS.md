@@ -16,3 +16,4 @@
 - Generate redirect rules in the `vite.config.ts` htaccess plugin, because it overwrites `public/.htaccess` in `dist/`.
 
 - Populate the Star Wars portal from post slugs beginning with `star-wars-`, including its static listing, so new articles appear without duplicating records.
+- Keep Star Wars films, series and animations in `src/data/starWarsCatalog.ts` as the single literal-data source for both React and static HTML, with an official URL per title so dates and credits stay verifiable.
