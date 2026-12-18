@@ -55,7 +55,9 @@ export function readStarWarsCatalog(root) {
 const starWarsDate = value => {
   if (!value) return "";
   const [year, month, day] = value.split("-").map(Number);
+  if (!month) return String(year);
   const months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  if (!day) return `${months[month - 1]} de ${year}`;
   return `${day} de ${months[month - 1]} de ${year}`;
 };
 
@@ -70,16 +72,16 @@ export function starWarsCatalogHtml(items) {
     const content = entries.map(item => {
       const title = item.titlePt ? `${item.titlePt} (${item.title})` : item.title;
       const details = [
-        `Estreia: ${item.releaseDate}`,
-        item.endDate && `Encerramento: ${item.endDate}`,
+        `Estreia: ${starWarsDate(item.releaseDate)}`,
+        item.endDate && `Encerramento: ${starWarsDate(item.endDate)}`,
         item.duration && `Duração: ${item.duration}`,
-        item.seasons && `Temporadas: ${item.seasons}`,
-        item.episodes && `Episódios: ${item.episodes}`,
+        item.quantity && `Formato e quantidade: ${item.quantity}`,
         item.director && `Direção: ${item.director}`,
-        item.creator && `Criação/showrunner: ${item.creator}`,
-        `Produção: ${item.studio}`,
-        `Plataforma ou estreia original: ${item.platform}`,
+        item.creator && `Criação e créditos: ${item.creator}`,
+        item.studio && `Produção: ${item.studio}`,
+        item.platform && `Plataforma ou estreia original: ${item.platform}`,
         `Situação: ${item.statusLabel}`,
+        item.note && `Observação editorial: ${item.note}`,
       ].filter(Boolean).map(value => escapeHtml(value)).join("</p><p>");
       return `<section><h3>${escapeHtml(title)}</h3><p>${details}</p><p><a href="${escapeHtml(item.officialUrl)}">Fonte oficial do título</a></p></section>`;
     }).join("");
