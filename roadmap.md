@@ -1,5 +1,9 @@
 # Roadmap
 
+## Envio automático para Hostinger
+- [x] Corrigir instalação e avisos de runtime do GitHub Actions; validar YAML, simulação da instalação e preservação dos arquivos na Hostinger.
+- [ ] Confirmar execução e transferência reais no GitHub Actions (depende do resultado no GitHub e das credenciais FTP).
+
 - [x] Corrigir recuperação automática de lacunas dos 24 ativos e testar cobertura e preservação da publicação.
 - [ ] Ativar e validar recuperação real: bloqueado por falta de acesso ao upload, tokens privados e agendamento na Hostinger.
 

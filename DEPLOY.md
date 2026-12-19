@@ -31,6 +31,12 @@ diretório está 100% correto para Hostinger.
 Cada push em `main` no GitHub dispara `.github/workflows/deploy-hostinger.yml`,
 que builda e envia `dist/` inteiro por FTPS para `public_html/`.
 
+O runner usa Node.js 22 e `npm install --no-audit --no-fund`, permitindo
+resolver dependências quando o lockfile do ambiente estiver desatualizado.
+Checkout e setup-node usam ações v5 (runtime Node.js 24), separado do Node.js
+22 que compila o site. A publicação só ocorre se a compilação e suas
+verificações terminarem com sucesso; confira o resultado em Actions.
+
 Configuração única — adicione 3 secrets em
 **GitHub → Settings → Secrets and variables → Actions**:
 
