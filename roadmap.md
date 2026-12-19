@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Envio automático para Hostinger
+- [ ] Substituir ImageMagick por Sharp e validar geração das imagens e preparação completa sem programas externos.
 - [x] Corrigir instalação e avisos de runtime do GitHub Actions; validar YAML, simulação da instalação e preservação dos arquivos na Hostinger.
 - [ ] Confirmar execução e transferência reais no GitHub Actions (depende do resultado no GitHub e das credenciais FTP).
 

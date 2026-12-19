@@ -9,6 +9,7 @@
 - Public snapshot reads must never create schemas or assemble snapshots; validate all expected series and preserve the last complete publication because incomplete or fabricated prices must not reach visitors.
 - Release PHP API changes through a controlled Hostinger upload with private rollback backups alongside matching frontend revisions because the automated FTP deployment deliberately preserves `api.php`.
 - Prepare Hostinger releases with Node.js 22 and npm install in GitHub Actions, then upload only validated dist output; this tolerates the environment's stale npm lockfile without publishing source files.
+- Generate sharing JPEGs with the project Sharp dependency, not external ImageMagick commands, so clean GitHub runners can prepare the release.
 - Keep weekly ranking failures distinct from empty results and retain validated rankings with a stale notice because service outages must not erase real reading counts.
 - Start Google OAuth before database initialization; keep account lookup and session issuance database-backed because authorization URL generation must not depend on unrelated MySQL availability.- Article heading/body/box font sizes come from the unlayered "Padrão tipográfico" block at the end of `src/index.css` (CSS variables); do not size article h2/h3 per post, because one site-wide standard must override per-article utilities.
 

@@ -13,12 +13,12 @@
  */
 import fs from "fs";
 import path from "path";
-import { execFileSync } from "child_process";
+import sharp from "sharp";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const DIST = path.resolve(ROOT, "dist");
+const DIST = path.resolve(process.env.STATIC_OUTPUT_DIR || path.join(ROOT, "dist"));
 const SRC_ASSETS = path.resolve(ROOT, "src/assets");
 const OUT_DIR = path.join(DIST, "assets", "og");
 const MAX_BYTES = 290 * 1024; // alvo: abaixo de ~300 KB
@@ -87,15 +87,11 @@ for (const slug of slugs) {
 
   // 1200x630 cover, sem metadados; reduz qualidade até ficar abaixo do alvo
   for (const quality of [82, 70, 58]) {
-    execFileSync("magick", [
-      src,
-      "-resize", "1200x630^",
-      "-gravity", "center",
-      "-extent", "1200x630",
-      "-strip",
-      "-quality", String(quality),
-      out,
-    ]);
+    await sharp(src)
+      .resize(1200, 630, { fit: "cover", position: "centre" })
+      .flatten({ background: "#ffffff" })
+      .jpeg({ quality })
+      .toFile(out);
     if (fs.statSync(out).size <= MAX_BYTES) break;
   }
   generated++;
