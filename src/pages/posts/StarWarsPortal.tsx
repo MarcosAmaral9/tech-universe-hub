@@ -267,10 +267,10 @@ const StarWarsPortal = () => {
       <nav className="sticky top-0 z-20 border-b border-border/60 bg-background/95 backdrop-blur" aria-label="Seções do portal Star Wars">
         <div className="container flex gap-2 overflow-x-auto py-3">
           <a href="#historia" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">História e direitos</a>
+          <a href="#artigos" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">Artigos do site</a>
           <a href="#filmes" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">Filmes</a>
           <a href="#series" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">Séries</a>
           <a href="#animacoes" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">Animações</a>
-          <a href="#artigos" className="shrink-0 rounded-full border border-border px-4 py-2 text-sm font-medium hover:border-yellow-400/50 hover:text-yellow-300">Artigos do site</a>
         </div>
       </nav>
 
@@ -337,6 +337,42 @@ const StarWarsPortal = () => {
         </div>
       </section>
 
+      <section id="artigos" className="container scroll-mt-24 py-14">
+        <SectionHeading
+          id="artigos-title"
+          icon={BookOpen}
+          title="Artigos do Especial"
+          description="Os guias publicados pelo VICIO<CODE> continuam aparecendo aqui automaticamente sempre que um novo artigo usa o prefixo star-wars-."
+        />
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {articles.map((post) => (
+            <Link
+              key={post.slug}
+              to={`/post/${post.slug}`}
+              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-yellow-500/50 hover:shadow-lg"
+            >
+              <div className="relative aspect-video shrink-0 overflow-hidden">
+                <img
+                  src={post.image}
+                  alt={post.imageAlt ?? post.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-yellow-400">{post.readTime} de leitura</p>
+                <h3 className="mb-2 font-display text-lg font-bold leading-snug transition-colors group-hover:text-yellow-400">{post.title}</h3>
+                <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-yellow-400 transition-all group-hover:gap-2">
+                  Ler artigo <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       <section id="filmes" className="scroll-mt-24 border-y border-yellow-500/15 bg-secondary/20 py-14">
         <div className="container">
           <SectionHeading
@@ -391,42 +427,6 @@ const StarWarsPortal = () => {
             O Disney+ também reúne documentários, curtas compilatórios e conteúdos complementares. Eles não entram nas contagens
             deste painel. A disponibilidade varia por país e pode mudar; consulte o catálogo brasileiro do serviço antes de assistir.
           </p>
-        </div>
-      </section>
-
-      <section id="artigos" className="container scroll-mt-24 py-14">
-        <SectionHeading
-          id="artigos-title"
-          icon={BookOpen}
-          title="Artigos do Especial"
-          description="Os guias publicados pelo VICIO<CODE> continuam aparecendo aqui automaticamente sempre que um novo artigo usa o prefixo star-wars-."
-        />
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {articles.map((post) => (
-            <Link
-              key={post.slug}
-              to={`/post/${post.slug}`}
-              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-yellow-500/50 hover:shadow-lg"
-            >
-              <div className="relative aspect-video shrink-0 overflow-hidden">
-                <img
-                  src={post.image}
-                  alt={post.imageAlt ?? post.title}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <p className="mb-1 text-xs font-bold uppercase tracking-wide text-yellow-400">{post.readTime} de leitura</p>
-                <h3 className="mb-2 font-display text-lg font-bold leading-snug transition-colors group-hover:text-yellow-400">{post.title}</h3>
-                <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
-                <span className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-yellow-400 transition-all group-hover:gap-2">
-                  Ler artigo <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </div>
-            </Link>
-          ))}
         </div>
       </section>
 

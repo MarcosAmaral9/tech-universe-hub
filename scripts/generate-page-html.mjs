@@ -165,7 +165,9 @@ for (const p of allPaths) {
     p === "/geek/star-wars" ? posts.filter(post => post.slug.startsWith("star-wars-")) :
     p === "/arquivo" ? posts : [];
   const catalogHtml = p === "/geek/star-wars" ? starWarsCatalogHtml(readStarWarsCatalog(ROOT)) : "";
-  const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${catalogHtml}${postListing(selection)}`;
+  const listingHtml = postListing(selection);
+  const sectionsHtml = p === "/geek/star-wars" ? `${listingHtml}${catalogHtml}` : `${catalogHtml}${listingHtml}`;
+  const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${sectionsHtml}`;
   const html = stripped.replace("</head>", `${inject}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${staticShell(content)}</div>`);
   const outFile = path.join(DIST, `${p.replace(/^\//, "")}.html`);
