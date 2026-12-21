@@ -8,6 +8,7 @@ name: Deploy to Hostinger
 #   HOSTINGER_FTP_SERVER    ex.: ftp.viciocode.com  (ou IP do servidor)
 #   HOSTINGER_FTP_USERNAME  ex.: u123456789.viciocode
 #   HOSTINGER_FTP_PASSWORD  senha do FTP (crie em hPanel → Arquivos → Contas FTP)
+# Variável opcional (aba Variables): HOSTINGER_FTP_DIR, só se a pasta do site não for detectada.
 
 on:
   push:
@@ -54,24 +55,30 @@ jobs:
         run: |
           echo '::notice::api.php é preservado neste deploy. Se alterado, publique public/api.php pela entrega controlada em DEPLOY.md, com backup privado e verificação de /api.php?action=health.'
 
-      - name: Deploy via FTP → public_html/
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.HOSTINGER_FTP_SERVER }}
-          username: ${{ secrets.HOSTINGER_FTP_USERNAME }}
-          password: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
-          local-dir: ./dist/
-          server-dir: /public_html/
-          protocol: ftps          # Hostinger suporta FTPS (TLS explícito)
-          security: loose         # aceita certificados compartilhados da Hostinger
-          dangerous-clean-slate: false  # não apaga arquivos que não estão em dist/
-          # Preserva uploads externos (imagens de usuários, api.php customizado etc.)
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            **/api.php
-            **/cache/**
+      - name: Instala o cliente de envio (lftp)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Deploy via FTPS → public_html/
+        # lftp mantém a conexão criptografada, retoma quedas e confere os arquivos no final.
+        # api.php e cache/ são preservados; nada é apagado no servidor.
+        env:
+          FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.HOSTINGER_FTP_DIR }}
+          LOCAL_DIR: dist
+        run: bash scripts/deploy-hostinger-ftp.sh
+
+      - name: Confere o site publicado
+        run: |
+          code=$(curl -s -o /tmp/home.html -w '%{http_code}' https://viciocode.com/ || true)
+          portal=$(curl -s -o /dev/null -w '%{http_code}' https://viciocode.com/geek/star-wars || true)
+          echo "Página inicial: $code | Portal Star Wars: $portal"
+          if [ "$code" != "200" ] || [ "$portal" != "200" ] || grep -q '/src/main.tsx' /tmp/home.html; then
+            echo '::warning::Os arquivos foram enviados, mas o site público ainda não mostra a nova versão. Confira a pasta de destino do FTP (variável HOSTINGER_FTP_DIR) e o cache da Hostinger.'
+          else
+            echo '✅ O site público já responde com a nova versão.'
+          fi
 
       - name: Ping Google sitemap
         run: |

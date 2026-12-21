@@ -75,30 +75,69 @@ opts="--reverse --only-newer --no-perms \
   -x '(^|/)api\.php\$' -x '(^|/)cache/' -x '(^|/)\.git' -x '(^|/)node_modules/'"
 mirror="mirror $opts --parallel=3 --verbose=1 '$LOCAL_DIR' '$target'"
 
-# Conferência: lista o que ainda faltaria enviar (arquivo ausente ou com tamanho diferente).
+# Conferência: lista o que ainda faltaria enviar (arquivo ausente, mais antigo ou com tamanho diferente).
 pending_file="$(mktemp)"
 trap 'rm -f "$pending_file"' EXIT
 pending() {
   : > "$pending_file"
   run_lftp "mirror $opts --script='$pending_file' '$LOCAL_DIR' '$target'" || return 2
-  grep -Ec '^(put|mkdir) ' "$pending_file" || true
+  grep -Ec '^(get|put) ' "$pending_file" || true
+}
+
+# Reenvia só os itens pendentes com curl (também por TLS), numa única conexão.
+repair() {
+  local cfg base scheme_opts
+  cfg="$(mktemp)"; chmod 600 "$cfg"
+  case "$target" in
+    .) base="" ;;
+    /*) base="%2F${target#/}/" ;;
+    *) base="${target%/}/" ;;
+  esac
+  if [ "${FTP_TLS:-on}" = "off" ]; then scheme_opts=""; else scheme_opts=$'ssl-reqd\ninsecure'; fi
+  LOCAL_DIR="$LOCAL_DIR" FTP_USER="$user" BASE="ftp://$server:$port/$base" OPTS="$scheme_opts" \
+  python3 - "$pending_file" > "$cfg" <<'PY'
+import os, sys, urllib.parse
+esc = lambda v: v.replace("\\", "\\\\").replace('"', '\\"')
+root = os.path.abspath(os.environ["LOCAL_DIR"])
+print('user = "%s"' % esc(os.environ["FTP_USER"] + ":" + os.environ["LFTP_PASSWORD"]))
+for opt in ["silent", "show-error", "ftp-create-dirs", "retry = 3", "connect-timeout = 30"] + os.environ["OPTS"].split():
+    print(opt)
+for line in open(sys.argv[1]):
+    if not line.startswith(("get ", "put ")) or " file:" not in line:
+        continue
+    local = urllib.parse.unquote(line.rstrip("\n").split(" file:", 1)[1])
+    rel = os.path.relpath(local, root)
+    if rel.startswith(".."):
+        continue
+    print('upload-file = "%s"' % esc(local))
+    print('url = "%s"' % esc(os.environ["BASE"] + urllib.parse.quote(rel)))
+PY
+  local rc=0
+  curl -K "$cfg" || rc=$?
+  rm -f "$cfg"
+  return "$rc"
 }
 
 attempt=1
 while :; do
   echo "Envio: tentativa $attempt de $ATTEMPTS"
-  if run_lftp "$mirror"; then
-    if left="$(pending)" && [ "$left" = "0" ]; then
+  run_lftp "$mirror" || echo "::warning::A conexão caiu durante o envio."
+  if left="$(pending)"; then
+    if [ "$left" != "0" ]; then
+      echo "Conferência: $left arquivo(s) incompleto(s); reenviando só eles."
+      repair || echo "::warning::O reenvio dos pendentes não terminou."
+      left="$(pending)" || left="?"
+    fi
+    if [ "$left" = "0" ]; then
       echo "✅ Envio concluído e conferido: todos os arquivos estão completos no servidor."
       exit 0
     fi
-    echo "::warning::A conferência encontrou ${left:-?} item(ns) incompleto(s) no servidor."
+    echo "::warning::Ainda há $left arquivo(s) pendente(s)."
   fi
   if [ "$attempt" -ge "$ATTEMPTS" ]; then
     echo "::error::O envio por FTP não foi concluído após $ATTEMPTS tentativas."
     exit 1
   fi
   attempt=$((attempt + 1))
-  echo "::warning::Retomando o envio em instantes."
   sleep "${FTP_RETRY_WAIT:-15}"
 done

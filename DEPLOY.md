@@ -47,7 +47,10 @@ Configuração única — adicione 3 secrets em
 | `HOSTINGER_FTP_PASSWORD` | senha da conta FTP (crie/redefina lá mesmo) |
 
 Recursos do workflow:
-- **FTPS** (TLS) com o servidor da Hostinger.
+- **FTPS** (TLS) com o servidor da Hostinger, feito por `scripts/deploy-hostinger-ftp.sh` (lftp).
+- Quedas de conexão são retomadas; ao final, o script confere o tamanho de cada arquivo no servidor e reenvia só os incompletos.
+- A pasta de destino é detectada (`public_html` ou a raiz da conta FTP). Se necessário, defina a variável `HOSTINGER_FTP_DIR` em Settings → Secrets and variables → Actions → Variables.
+- Depois do envio, o fluxo abre a página inicial e `/geek/star-wars` e avisa se o site público ainda não mostra a nova versão.
 - **Não apaga** `api.php`, `cache/` nem uploads externos ao build.
 - Após o upload, faz *ping* nos sitemaps do Google para reindexação.
 - `concurrency: hostinger-deploy` — deploys enfileirados, sem sobreposição.
