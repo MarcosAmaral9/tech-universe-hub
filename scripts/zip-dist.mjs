@@ -29,6 +29,6 @@ try {
   console.log(`   Faça upload no Gerenciador de Arquivos da Hostinger em public_html/ e extraia.`);
 } catch (e) {
   console.error("❌ Falha ao empacotar. O comando 'zip' está instalado? (macOS/Linux)");
-  console.error("   Windows: use 'npm run deploy:ftp' ou o GitHub Action.");
+  console.error("   Windows: use o envio automático do GitHub Actions.");
   process.exit(1);
 }
