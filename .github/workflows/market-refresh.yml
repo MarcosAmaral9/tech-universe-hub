@@ -1,0 +1,23 @@
+name: Atualiza cotações na Hostinger
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: market-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Executa o cron protegido e verifica o resultado
+        env:
+          HOSTINGER_CRON_SECRET: ${{ secrets.HOSTINGER_CRON_SECRET }}
+        run: node scripts/refresh-market.mjs

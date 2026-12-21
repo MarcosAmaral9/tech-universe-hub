@@ -1,0 +1,21 @@
+name: Verifica histórico e cotações
+on:
+  schedule:
+    - cron: '23 12 * * *'
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: market-health
+  cancel-in-progress: false
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Verifica atualização e lacunas antigas
+        run: node scripts/check-market-health.mjs

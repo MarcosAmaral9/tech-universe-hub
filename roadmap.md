@@ -43,3 +43,11 @@
 - [x] Verificar em fontes oficiais datas, créditos, estúdios, plataformas e situação de 48 filmes, séries e animações.
 - [x] Ampliar o portal com números, história, direitos, catálogo por formato, fontes e comentários.
 - [x] Gerar o catálogo no HTML estático, adicionar testes e validar desktop, celular e leitura sem JavaScript.
+
+## Histórico de cotações — plano aprovado
+- [ ] Passo 2: agendamento protegido pelo GitHub (ativação depende do segredo HOSTINGER_CRON_SECRET).
+- [ ] Passo 3: verificação diária de atrasos e lacunas; notificações dependem das preferências do GitHub do proprietário.
+- [ ] Passo 5: incorporar a última cópia pública validada na publicação, sem bloquear o envio se a API estiver indisponível.
+- [ ] Passo 4: recuperar lacunas com tentativas espaçadas; publicar dados reais parciais com aviso e preservar preços anteriores.
+- [ ] Testar recuperação, alertas, gráficos com lacunas e abertura imediata.
+- [ ] Publicar api.php com backup privado na Hostinger e confirmar o resultado real (ação do proprietário).
