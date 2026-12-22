@@ -15,7 +15,7 @@ function check(bool $condition, string $label): void {
     echo "OK: $label\n";
 }
 define('VC_TARGET_B3_POINTS', 240);
-foreach (['historyCoverageNeedsRepair', 'nextBackfillGroup', 'validHistorySnapshot', 'buildHistorySnapshot', 'publishHistorySnapshot', 'ensurePostViewsSchema'] as $name) loadApiFunction($name, $source);
+foreach (['missingHistoryDates', 'historyRetryDelay', 'historyCoverageNeedsRepair', 'nextBackfillGroup', 'validHistorySnapshot', 'buildHistorySnapshot', 'publishHistorySnapshot', 'ensurePostViewsSchema'] as $name) loadApiFunction($name, $source);
 $today = '2026-10-26';
 $dates = [];
 for ($day = 1; $day <= 365; $day++) $dates[] = date('Y-m-d', strtotime("$today -$day days"));
@@ -40,15 +40,45 @@ foreach (historyExpectedAssets() as $type => $codes) {
 }
 check(validHistorySnapshot(json_encode($snapshot)), 'Aceita os 24 ativos completos');
 array_pop($snapshot['assets']['crypto']['BTC']);
-check(!validHistorySnapshot(json_encode($snapshot)), 'Rejeita série incompleta de um único ativo');
+check(validHistorySnapshot(json_encode($snapshot)), 'Aceita série parcial sem esconder ativos válidos');
+$snapshot['assets']['crypto']['BTC'][0]['price'] = 0;
+check(!validHistorySnapshot(json_encode($snapshot)), 'Rejeita preço inválido');
 check(array_map('nextBackfillGroup', range(0, 5)) === ['b3','crypto','currency','b3','crypto','currency'], 'Nenhuma categoria fica permanentemente sem orçamento');
 
-function refreshHistoryState(PDO $db): array { return ['b3' => ['PETR4' => ['complete' => false]]]; }
-class NoQueryPDO extends PDO {
-    public function __construct() {}
-    public function query(string $query, ?int $fetchMode = null, mixed ...$args): PDOStatement|false { throw new RuntimeException('Não deve consultar/publicar série parcial'); }
+function refreshHistoryState(PDO $db): array { return []; }
+$cacheFixture = sys_get_temp_dir() . '/vc-history-test-' . bin2hex(random_bytes(8));
+mkdir($cacheFixture, 0700);
+function cacheDir(): string { global $cacheFixture; return $cacheFixture; }
+function dbCacheSave(PDO $db, string $widget, array $data): void {}
+class RowsStatement extends PDOStatement {
+    public array $rows = [];
+    public function __construct(array $rows) { $this->rows = $rows; }
+    public function fetchAll(int $mode = PDO::FETCH_DEFAULT, mixed ...$args): array { return $this->rows; }
 }
-check(publishHistorySnapshot(new NoQueryPDO()) === ['published' => false, 'reason' => 'incomplete'], 'Preserva a cópia anterior se um ativo estiver incompleto');
+class RowsPDO extends PDO {
+    public array $rows = [];
+    public function __construct(array $rows = []) { $this->rows = $rows; }
+    public function query(string $query, ?int $fetchMode = null, mixed ...$args): PDOStatement|false { return new RowsStatement($this->rows); }
+}
+try {
+    check(publishHistorySnapshot(new RowsPDO()) === ['published' => false, 'reason' => 'no_data'], 'Sem preços reais não publica dados inventados');
+    $date = date('Y-m-d', strtotime('-3 days'));
+    $pdo = new RowsPDO([['asset_type'=>'crypto', 'asset_code'=>'BTC', 'price_date'=>$date, 'price'=>10]]);
+    $published = publishHistorySnapshot($pdo);
+    check($published['published'] && $published['partial'], 'Publica série parcial real com aviso');
+    $stored = json_decode(file_get_contents(cacheDir() . '/viciocode_history_snapshot.json'), true);
+    check(count($stored['assets']['crypto']['BTC']) === 1 && count($stored['assets']['crypto']['ETH']) === 0, 'Não fabrica preços de ativos ausentes');
+    $preserved = buildHistorySnapshot(new RowsPDO());
+    check($preserved['assets']['crypto']['BTC'][0]['price'] === 10.0, 'Mantém preço anterior quando coleta nova está vazia');
+    check(historyRetryDelay(1) === 1800 && historyRetryDelay(2) === 3600 && historyRetryDelay(20) === 21600, 'Novas tentativas espaçadas de 30 minutos a 6 horas');
+    $gap = date('Y-m-d', strtotime('-2 days'));
+    check(in_array($gap, missingHistoryDates('crypto', [$date], date('Y-m-d')), true), 'Lista dias exatos que faltam');
+    check(missingHistoryDates('b3', ['2026-12-18'], '2026-12-21', ['2026-12-18']) === [], 'Não inventa pregões em fins de semana');
+    check(missingHistoryDates('b3', [], '2026-12-21', ['2026-12-18']) === ['2026-12-18'], 'Detecta pregão confirmado em outra ação');
+} finally {
+    foreach (glob($cacheFixture . '/*') as $file) unlink($file);
+    rmdir($cacheFixture);
+}
 
 $db = new PDO('sqlite::memory:');
 $db->exec('CREATE TABLE post_views (id INTEGER, slug TEXT)');

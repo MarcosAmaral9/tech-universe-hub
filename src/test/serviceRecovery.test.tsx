@@ -19,22 +19,22 @@ beforeEach(() => { localStorage.clear(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("cópia completa do histórico", () => {
-  it("aceita apenas os 24 ativos com séries reais suficientes", () => {
+  it("aceita os 24 ativos identificados, inclusive séries parciais", () => {
     const snapshot = completeSnapshot();
     expect(Object.values(snapshot.assets).flatMap(Object.keys)).toHaveLength(24);
     expect(isHistorySnapshot(snapshot)).toBe(true);
     snapshot.assets.b3.PETR4 = snapshot.assets.b3.PETR4.slice(0, 90);
     expect(isHistorySnapshot(snapshot)).toBe(true);
     snapshot.assets.b3.PETR4 = snapshot.assets.b3.PETR4.slice(0, 89);
-    expect(isHistorySnapshot(snapshot)).toBe(false);
+    expect(isHistorySnapshot(snapshot)).toBe(true);
     snapshot.assets.b3.PETR4 = completeSnapshot().assets.b3.PETR4;
-    delete snapshot.assets.b3.SUZB3;
+    snapshot.assets.b3.SUZB3 = [];
     expect(isHistorySnapshot(snapshot)).toBe(false);
   });
-  it("rejeita séries parciais e preços inválidos", () => {
+  it("aceita séries parciais mas rejeita preços inválidos", () => {
     const snapshot = completeSnapshot();
     snapshot.assets.crypto.BTC = snapshot.assets.crypto.BTC.slice(0, 299);
-    expect(isHistorySnapshot(snapshot)).toBe(false);
+    expect(isHistorySnapshot(snapshot)).toBe(true);
     const invalid = completeSnapshot();
     invalid.assets.metal.XAU[0].price = 0;
     expect(isHistorySnapshot(invalid)).toBe(false);

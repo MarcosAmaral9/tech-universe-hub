@@ -747,37 +747,73 @@ function refreshHistoryState(PDO $db, array $errors = []): array {
     return $state;
 }
 
+// Datas de pregão confirmadas pelas séries da B3; não presumir feriados.
+function missingHistoryDates(string $type, array $dates, string $today, array $tradingDates = []): array {
+    $known = array_fill_keys($dates, true);
+    $end = new DateTimeImmutable($today);
+    $start = $end->modify('-365 days')->format('Y-m-d');
+    if ($type === 'b3') {
+        $expected = array_values(array_unique(array_filter($tradingDates, fn($d) => $d >= $start && $d < $today
+            && (int)(new DateTimeImmutable($d))->format('N') <= 5)));
+        sort($expected);
+    } else {
+        $expected = [];
+        for ($i = 365; $i >= 1; $i--) $expected[] = $end->modify("-{$i} days")->format('Y-m-d');
+    }
+    return array_values(array_filter($expected, fn($d) => !isset($known[$d])));
+}
+
 function buildHistorySnapshot(PDO $db): ?array {
     $state = refreshHistoryState($db);
-    foreach ($state as $assets) {
-        foreach ($assets as $asset) {
-            if (!$asset['complete']) return null;
-        }
-    }
     $rows = $db->query(
         'SELECT asset_type, asset_code, price_date, price FROM price_history
          WHERE price_date >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)
          ORDER BY asset_type, asset_code, price_date ASC'
     )->fetchAll(PDO::FETCH_ASSOC);
     $series = ['b3' => [], 'crypto' => [], 'currency' => [], 'metal' => []];
-    foreach ($rows as $row) {
-        if (!isset($series[$row['asset_type']])) continue;
-        $series[$row['asset_type']][$row['asset_code']][] = [
-            'date' => $row['price_date'], 'price' => (float)$row['price'],
-        ];
+    // Mantém preços anteriores válidos se uma nova coleta estiver incompleta.
+    $old = @file_get_contents(cacheDir() . '/viciocode_history_snapshot.json');
+    $previous = validHistorySnapshot($old) ? json_decode($old, true) : null;
+    $start = date('Y-m-d', strtotime('-365 days'));
+    foreach (historyExpectedAssets() as $type => $codes) {
+        foreach ($codes as $code) {
+            $series[$type][$code] = [];
+            foreach ($previous['assets'][$type][$code] ?? [] as $point) {
+                if ($point['date'] >= $start) $series[$type][$code][$point['date']] = $point;
+            }
+        }
     }
-    return [
-        'version' => 1,
-        'generatedAt' => date('c'),
-        'periods' => [7, 30, 90, 365],
-        'assets' => $series,
-        'state' => $state,
-    ];
+    foreach ($rows as $row) {
+        $type = $row['asset_type']; $code = $row['asset_code'];
+        if (!isset($series[$type][$code])) continue;
+        $price = (float)$row['price'];
+        if (!is_finite($price) || $price <= 0) continue;
+        $series[$type][$code][$row['price_date']] = ['date' => $row['price_date'], 'price' => $price];
+    }
+    $tradingDates = [];
+    foreach ($series['b3'] as $points) $tradingDates = array_merge($tradingDates, array_keys($points));
+    $partial = false; $total = 0;
+    foreach ($series as $type => &$assets) {
+        foreach ($assets as $code => &$points) {
+            ksort($points); $points = array_values($points); $total += count($points);
+            $dates = array_column($points, 'date');
+            $missing = missingHistoryDates($type, $dates, date('Y-m-d'), $tradingDates);
+            $complete = !historyCoverageNeedsRepair($type, $dates, date('Y-m-d'), $tradingDates);
+            $state[$type][$code] = ['points' => count($points), 'last_date' => end($dates) ?: null,
+                'first_date' => $dates[0] ?? null, 'complete' => $complete, 'missing_dates' => $missing];
+            if (!$complete) $partial = true;
+        }
+        unset($points);
+    }
+    unset($assets);
+    if ($total === 0) return null;
+    return ['version' => 2, 'generatedAt' => date('c'), 'periods' => [7,30,90,365],
+        'assets' => $series, 'state' => $state, 'partial' => $partial];
 }
 
 function publishHistorySnapshot(PDO $db): array {
     $snapshot = buildHistorySnapshot($db);
-    if (!$snapshot) return ['published' => false, 'reason' => 'incomplete'];
+    if (!$snapshot) return ['published' => false, 'reason' => 'no_data'];
     $json = json_encode($snapshot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     if (!$json) return ['published' => false, 'reason' => 'encode_failed'];
     if (!validHistorySnapshot($json)) return ['published' => false, 'reason' => 'invalid_series'];
@@ -788,26 +824,28 @@ function publishHistorySnapshot(PDO $db): array {
         return ['published' => false, 'reason' => 'write_failed'];
     }
     dbCacheSave($db, 'history_snapshot', $snapshot);
-    return ['published' => true, 'bytes' => strlen($json), 'generatedAt' => $snapshot['generatedAt']];
+    return ['published' => true, 'partial' => $snapshot['partial'], 'bytes' => strlen($json), 'generatedAt' => $snapshot['generatedAt']];
 }
 
 function validHistorySnapshot($json): bool {
     $snapshot = is_string($json) ? json_decode($json, true) : null;
     if (!is_array($snapshot) || empty($snapshot['generatedAt']) || strtotime($snapshot['generatedAt']) === false) return false;
+    $total = 0;
     foreach (historyExpectedAssets() as $type => $codes) {
         foreach ($codes as $code) {
             $points = $snapshot['assets'][$type][$code] ?? null;
-            if (!is_array($points) || count($points) < ($type === 'b3' ? 90 : 300)) return false;
+            if (!is_array($points)) return false;
+            $total += count($points);
             $previous = '';
             foreach ($points as $point) {
                 $date = $point['date'] ?? '';
-                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || $date <= $previous
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || date('Y-m-d', strtotime($date) ?: 0) !== $date || $date <= $previous
                     || !is_numeric($point['price'] ?? null) || !is_finite((float)$point['price']) || $point['price'] <= 0) return false;
                 $previous = $date;
             }
         }
     }
-    return true;
+    return $total > 0;
 }
 
 function serveHistorySnapshot(): void {
@@ -829,7 +867,7 @@ function serveHistorySnapshot(): void {
     if (!$json) {
         http_response_code(503);
         header('Retry-After: 60');
-        echo json_encode(['error' => 'Histórico completo ainda indisponível', 'code' => 'snapshot_unavailable']);
+        echo json_encode(['error' => 'Histórico ainda indisponível', 'code' => 'snapshot_unavailable']);
         exit;
     }
     $etag = '"' . hash('sha256', $json) . '"';
@@ -864,14 +902,14 @@ function backfillCountPoints(PDO $db, string $type, string $code, int $days): in
 }
 
 // A cobertura é verificada por datas, não apenas pelo total de registros antigos.
-function historyCoverageNeedsRepair(string $type, array $dates, string $today): bool {
+function historyCoverageNeedsRepair(string $type, array $dates, string $today, array $tradingDates = []): bool {
     $end = new DateTimeImmutable($today);
     $start = $end->modify('-365 days')->format('Y-m-d');
     $dates = array_values(array_unique(array_filter($dates, fn($d) => $d >= $start && $d < $today)));
     sort($dates);
     if ($type === 'b3') {
         // Pregões não incluem fins de semana/feriados; não inventar fechamento nesses dias.
-        return count($dates) < VC_TARGET_B3_POINTS || empty($dates)
+        return !empty(missingHistoryDates($type, $dates, $today, $tradingDates)) || count($dates) < VC_TARGET_B3_POINTS || empty($dates)
             || end($dates) < $end->modify('-4 days')->format('Y-m-d');
     }
     $known = array_fill_keys($dates, true);
@@ -919,8 +957,14 @@ function backfillCrypto(PDO $db, string $sym, string $coinId, int $days = 365): 
 // Um dia de câmbio + metais = 1 requisição fawazahmed (CDN, sem limite)
 function backfillCurrencyDay(PDO $db, string $dateStr): int {
     $raw = httpGet("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{$dateStr}/v1/currencies/brl.min.json", 8);
-    if (!$raw) return 0;
-    $brl = json_decode($raw, true)['brl'] ?? [];
+    $data = $raw ? json_decode($raw, true) : null;
+    if (($data['date'] ?? '') !== $dateStr || count(array_intersect(['usd','eur','ars','pyg','xau','xag'], array_keys($data['brl'] ?? []))) < 6) {
+        $fallback = httpGet("https://{$dateStr}.currency-api.pages.dev/v1/currencies/brl.min.json", 8);
+        $alternative = $fallback ? json_decode($fallback, true) : null;
+        if (($alternative['date'] ?? '') === $dateStr) $data = $alternative;
+    }
+    if (($data['date'] ?? '') !== $dateStr) return 0;
+    $brl = $data['brl'] ?? [];
     if (empty($brl)) return 0;
 
     $ins = $db->prepare('INSERT INTO price_history (asset_type, asset_code, price, price_date) VALUES (:type, :code, :price, :date) ON DUPLICATE KEY UPDATE price = VALUES(price)');
@@ -1008,6 +1052,27 @@ function nextBackfillGroup(int $cursor): string {
     return ['b3', 'crypto', 'currency'][$cursor % 3];
 }
 
+function historyRetryDelay(int $failures): int {
+    return min(21600, 1800 * (2 ** min(4, max(0, $failures - 1))));
+}
+
+function historyRetryReady(string $key): bool {
+    $path = cacheDir() . '/vc_history_retries.json';
+    $state = json_decode((string)@file_get_contents($path), true) ?: [];
+    return (int)($state[$key]['next'] ?? 0) <= time();
+}
+
+function recordHistoryRetry(string $key, bool $failed): void {
+    $path = cacheDir() . '/vc_history_retries.json';
+    $state = json_decode((string)@file_get_contents($path), true) ?: [];
+    if (!$failed) unset($state[$key]);
+    else {
+        $failures = (int)($state[$key]['failures'] ?? 0) + 1;
+        $state[$key] = ['failures' => $failures, 'next' => time() + historyRetryDelay($failures)];
+    }
+    @file_put_contents($path, json_encode($state), LOCK_EX);
+}
+
 function runBackfillStep(PDO $db, float $maxSeconds = 40.0, ?string $onlyType = null, ?string $onlyCode = null): array {
     $t0 = microtime(true);
     $left = fn() => $maxSeconds - (microtime(true) - $t0);
@@ -1022,21 +1087,24 @@ function runBackfillStep(PDO $db, float $maxSeconds = 40.0, ?string $onlyType = 
     $group = $onlyType === 'metal' ? 'currency' : ($onlyType ?? nextBackfillGroup((int)($cursor['group'] ?? 0)));
     if ($onlyType === null) $cursor['group'] = ((int)($cursor['group'] ?? 0) + 1) % 3;
     $done = ['group' => $group];
+    $tradingDates = $group === 'b3' ? $db->query("SELECT DISTINCT price_date FROM price_history WHERE asset_type='b3' AND price_date >= DATE_SUB(CURDATE(), INTERVAL 365 DAY)")->fetchAll(PDO::FETCH_COLUMN) : [];
+    $attempts = 0;
     try {
         if ($group === 'b3' || $group === 'crypto') {
             $codes = $group === 'b3' ? VC_BACKFILL_B3 : array_keys(VC_BACKFILL_CRYPTO);
             $count = count($codes);
             for ($n = 0; $n < $count; $n++) {
                 // Orçamento suficiente para o pior timeout de uma chamada (B3: 20+12s).
-                if ($left() < ($group === 'b3' ? 53 : 17)) break;
+                if ($left() < ($group === 'b3' ? 53 : 31) || ($group === 'crypto' && $attempts >= 2)) break;
                 $index = (int)($cursor[$group] ?? 0) % $count;
                 $sym = $codes[$index];
                 $cursor[$group] = ($index + 1) % $count;
                 if ($onlyCode && strtoupper($onlyCode) !== $sym) continue;
                 // Meta de 1 ano: ~240 pregões na B3, 360 dias corridos em cripto.
-                if (!historyCoverageNeedsRepair($group, historyDates($db, $group, $sym), date('Y-m-d'))) continue;
+                if (!historyCoverageNeedsRepair($group, historyDates($db, $group, $sym), date('Y-m-d'), $tradingDates)) continue;
                 // Tenta novamente no próximo ciclo sem repetir chamadas na mesma execução.
-                if (!backfillTryLock($group . '_' . $sym, 900)) continue;
+                if (!historyRetryReady($group . '_' . $sym) || !backfillTryLock($group . '_' . $sym, 900)) continue;
+                $attempts++;
                 try {
                     $done[$group][$sym] = $group === 'b3'
                         ? backfillB3($db, $sym, 365, (string)($GLOBALS['ALPHA_VANTAGE_KEY'] ?? ''))
@@ -1045,10 +1113,12 @@ function runBackfillStep(PDO $db, float $maxSeconds = 40.0, ?string $onlyType = 
                     logServiceFailure('backfill_' . $group, $e);
                     $done[$group][$sym] = ['error' => 'storage_or_provider_failure'];
                 }
-                usleep($group === 'crypto' ? 1500000 : 800000);
+                recordHistoryRetry($group . '_' . $sym, !empty($done[$group][$sym]['error']));
+                // Máximo de duas consultas históricas por rodada, com pausa real.
+                usleep($group === 'crypto' ? 15000000 : 800000);
             }
         } elseif ($group === 'currency') {
-            for ($n = 0; $n < 365 && $left() >= 9; $n++) {
+            for ($n = 0; $n < 365 && $left() >= 17; $n++) {
                 $index = (int)($cursor['day'] ?? 0) % 365;
                 $cursor['day'] = ($index + 1) % 365;
                 $daysAgo = $index + 1;
@@ -1056,7 +1126,9 @@ function runBackfillStep(PDO $db, float $maxSeconds = 40.0, ?string $onlyType = 
                 $stmt = $db->prepare('SELECT COUNT(*) FROM price_history WHERE ((asset_type="currency" AND asset_code IN ("USD","EUR","ARS","PYG")) OR (asset_type="metal" AND asset_code IN ("XAU","XAG"))) AND price_date = :d');
                 $stmt->execute([':d' => $dateStr]);
                 if ((int)$stmt->fetchColumn() >= 6) continue;
+                if (!historyRetryReady('currency_' . $dateStr)) continue;
                 $saved = backfillCurrencyDay($db, $dateStr);
+                recordHistoryRetry('currency_' . $dateStr, $saved < 6);
                 $done['currency_days'] = ($done['currency_days'] ?? 0) + ($saved === 6 ? 1 : 0);
                 if ($saved < 6) $done['currency_error'] = 'incomplete_provider_day';
                 usleep(120000);
@@ -1338,13 +1410,13 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
         echo json_encode(['error' => 'Não foi possível preparar o histórico no banco']);
         exit;
     }
-    $history = runHistoryRecovery($db, 240.0);
-    // Em carga inicial, a prioridade é recuperar o ano; o próximo ciclo retoma cotações.
-    if ($action === 'history_bootstrap' || microtime(true) - $t0 > 30) {
+    if ($action === 'history_bootstrap') {
+        $history = runHistoryRecovery($db, 240.0);
         echo json_encode(['action' => $action, 'history' => $history, 'timestamp' => date('c')]);
         exit;
     }
-    $results = ['history' => $history];
+    // Cotações atuais vêm primeiro; recuperação usa apenas o tempo restante.
+    $results = [];
 
     // ── 1. RATES (câmbio + metais via fawazahmed) ──────────────────────────
     $ratesResult = [];
@@ -1528,6 +1600,9 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
             $results['b3'] = ['ok' => false, 'source' => 'none', 'brapi_preview' => $brapiRaw ? substr($brapiRaw, 0, 200) : null, 'ms' => round((microtime(true) - $t0) * 1000)];
         }
     }
+
+    $remaining = max(0.0, min(240.0, 260.0 - (microtime(true) - $t0)));
+    $results['history'] = runHistoryRecovery($db, $remaining);
 
     echo json_encode([
         'action'      => 'cron_refresh',
@@ -1770,7 +1845,7 @@ if ($method === 'POST' && $action === 'generate_social') {
 if ($method === 'GET' && $action === 'health') {
     $connected = getPdo() !== null;
     http_response_code($connected ? 200 : 503);
-    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-10-26.1']);
+    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-12-21.1']);
     exit;
 }
 

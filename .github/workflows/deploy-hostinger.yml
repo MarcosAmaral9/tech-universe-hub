@@ -22,6 +22,8 @@ concurrency:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
+    env:
+      HISTORY_BOOTSTRAP_FILE: /tmp/viciocode-history/snapshot.json
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -36,6 +38,22 @@ jobs:
         # O lockfile gerado pelo ambiente pode ficar atrás do package.json.
         # Resolva as dependências no runner sem alterar arquivos na Hostinger.
         run: npm install --no-audit --no-fund
+
+      - name: Recupera a última cópia pública do histórico
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/viciocode-history
+          key: history-bootstrap-${{ github.run_id }}
+          restore-keys: history-bootstrap-
+
+      - name: Prepara dados iniciais sem consultar provedores
+        run: node scripts/prepare-history-bootstrap.mjs
+
+      - name: Preserva os dados iniciais para a próxima publicação
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/viciocode-history
+          key: history-bootstrap-${{ github.run_id }}
 
       - name: Build (regenera sitemap + pré-renderiza posts + verifica dist/)
         run: npm run build

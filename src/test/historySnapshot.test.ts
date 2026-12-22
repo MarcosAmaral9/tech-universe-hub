@@ -25,12 +25,13 @@ describe("histórico público pré-calculado", () => {
     expect(publicMarketCache).not.toContain("httpGet(");
   });
 
-  it("só publica o snapshot quando todos os 24 ativos estão completos", () => {
+  it("identifica os 24 ativos e permite lacunas sem fabricar preços", () => {
     expect(api).toContain("'b3' => VC_BACKFILL_B3");
     expect(api).toContain("'crypto' => array_keys(VC_BACKFILL_CRYPTO)");
     expect(api).toContain("'currency' => array_values(VC_BACKFILL_CURRENCIES)");
     expect(api).toContain("'metal' => ['XAU', 'XAG']");
-    expect(api).toContain("if (!$asset['complete']) return null;");
+    expect(api).toContain("'missing_dates' => $missing");
+    expect(api).not.toContain("if (!$asset['complete']) return null;");
   });
 });
 describe("histórico de 1 ano via token do servidor", () => {
@@ -55,5 +56,6 @@ describe("histórico de 1 ano via token do servidor", () => {
     expect(cron.slice(recovery)).toMatch(/runHistoryRecovery\(\$db, 240\.0\)[\s\S]*echo json_encode\(\['action' => \$action, 'history' => \$history/);
     expect(api).toContain("runBackfillStep($db, $remaining / (3 - $i))");
     expect(api).not.toContain("backfillAfterResponse(");
+    expect(cron.indexOf("$results['b3']")).toBeLessThan(cron.indexOf("$results['history'] = runHistoryRecovery"));
   });
 });

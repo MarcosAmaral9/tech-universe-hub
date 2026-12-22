@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import fs from "fs";
 import { VitePWA } from "vite-plugin-pwa";
+import { validSnapshot } from "./scripts/lib-history-data.mjs";
 import { ViteImageOptimizer } from "vite-plugin-image-optimizer";
 
 // ── LCP preload images ────────────────────────────────────────────────────────
@@ -262,7 +263,16 @@ function htaccessPlugin(): Plugin {
   };
 }
 
+function historyBootstrapDefine(): string {
+  try {
+    const file = process.env.HISTORY_BOOTSTRAP_FILE;
+    const value = file ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+    return JSON.stringify(validSnapshot(value) ? value : null);
+  } catch { return "null"; }
+}
+
 export default defineConfig(({ mode }) => ({
+  define: { __HISTORY_BOOTSTRAP__: historyBootstrapDefine() },
   server: {
     host: "::",
     port: 8080,

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft, TrendingUp, TrendingDown, DollarSign,
@@ -6,7 +7,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import DynamicSEO from "@/components/DynamicSEO";
-import { isHistorySnapshot, type HistorySnapshot } from "@/lib/historySnapshot";
+import { isHistorySnapshot, embeddedHistorySnapshot, historyWindow, type HistorySnapshot } from "@/lib/historySnapshot";
 import heroHistorico from "@/assets/historico-cotacoes.webp";
 import {
   Area, AreaChart, CartesianGrid, Line, LineChart,
@@ -40,7 +41,7 @@ const CATEGORY_PERIODS: Record<CategoryKey, { key: Period; label: string }[]> = 
   metal:    ALL_PERIODS,
 };
 
-interface ChartPoint  { date: string; value: number; label: string }
+interface ChartPoint  { date: string; value: number | null; label: string }
 interface SnapshotPoint { date: string; price: number }
 type SnapshotSeries = Record<CategoryKey, Record<string, SnapshotPoint[]>>;
 interface AssetHistory {
@@ -49,6 +50,8 @@ interface AssetHistory {
   currentPrice: number; change24h: number;
   data: ChartPoint[]; unit: string;
   dataSource: "db";
+  lastDate: string;
+  missingDates: string[];
 }
 
 // ── Formatação ─────────────────────────────────────────────────────────────
@@ -77,38 +80,38 @@ const CAT_BORDER: Record<CategoryKey, string> = {
   metal: "border-yellow-500/30 bg-yellow-500/5",
 };
 // ── Fallback estático ──────────────────────────────────────────────────────
-const FALLBACK_ASSETS: Omit<AssetHistory, "data" | "dataSource">[] = [
-  { id:"b3-PETR4", name:"Petrobras PN",       symbol:"PETR4", category:"b3",       icon:"🛢️", currentPrice:37.50,   change24h: 1.2,  unit:"R$/ação" },
-  { id:"b3-VALE3", name:"Vale ON",             symbol:"VALE3", category:"b3",       icon:"⛏️", currentPrice:58.20,   change24h:-0.8,  unit:"R$/ação" },
-  { id:"b3-ITUB4", name:"Itaú Unibanco PN",   symbol:"ITUB4", category:"b3",       icon:"🏦", currentPrice:35.80,   change24h: 0.5,  unit:"R$/ação" },
-  { id:"b3-BBDC4", name:"Bradesco PN",         symbol:"BBDC4", category:"b3",       icon:"🏦", currentPrice:13.90,   change24h:-1.1,  unit:"R$/ação" },
-  { id:"b3-ABEV3", name:"Ambev ON",            symbol:"ABEV3", category:"b3",       icon:"🍺", currentPrice:11.50,   change24h: 0.3,  unit:"R$/ação" },
-  { id:"b3-WEGE3", name:"WEG ON",              symbol:"WEGE3", category:"b3",       icon:"⚙️", currentPrice:48.00,   change24h: 2.1,  unit:"R$/ação" },
-  { id:"b3-BBAS3", name:"Banco do Brasil ON",  symbol:"BBAS3", category:"b3",       icon:"🏦", currentPrice:27.40,   change24h:-0.14, unit:"R$/ação" },
-  { id:"b3-RENT3", name:"Localiza ON",         symbol:"RENT3", category:"b3",       icon:"🚗", currentPrice:35.60,   change24h:-0.55, unit:"R$/ação" },
-  { id:"b3-MGLU3", name:"Magazine Luiza ON",   symbol:"MGLU3", category:"b3",       icon:"🛒", currentPrice:9.85,    change24h: 1.23, unit:"R$/ação" },
-  { id:"b3-SUZB3", name:"Suzano ON",           symbol:"SUZB3", category:"b3",       icon:"🌲", currentPrice:48.30,   change24h:-0.41, unit:"R$/ação" },
-  { id:"crypto-bitcoin",     name:"Bitcoin",   symbol:"BTC",   category:"crypto",   icon:"₿",  currentPrice:387818,  change24h: 1.5,  unit:"R$/un." },
-  { id:"crypto-ethereum",    name:"Ethereum",  symbol:"ETH",   category:"crypto",   icon:"⟠",  currentPrice:14200,   change24h:-2.0,  unit:"R$/un." },
-  { id:"crypto-solana",      name:"Solana",    symbol:"SOL",   category:"crypto",   icon:"◎",  currentPrice:780,     change24h: 3.2,  unit:"R$/un." },
-  { id:"crypto-binancecoin", name:"BNB",       symbol:"BNB",   category:"crypto",   icon:"🟡", currentPrice:2980,    change24h: 0.8,  unit:"R$/un." },
-  { id:"crypto-cardano",     name:"Cardano",   symbol:"ADA",   category:"crypto",   icon:"🔵", currentPrice:3.90,    change24h: 1.1,  unit:"R$/un." },
-  { id:"crypto-ripple",      name:"XRP",       symbol:"XRP",   category:"crypto",   icon:"💧", currentPrice:14.20,   change24h:-0.5,  unit:"R$/un." },
-  { id:"crypto-chainlink",   name:"Chainlink", symbol:"LINK",  category:"crypto",   icon:"🔗", currentPrice:90,      change24h: 2.3,  unit:"R$/un." },
-  { id:"crypto-polkadot",    name:"Polkadot",  symbol:"DOT",   category:"crypto",   icon:"⬤",  currentPrice:30.50,   change24h:-1.2,  unit:"R$/un." },
-  { id:"cur-USD", name:"Dólar Americano",   symbol:"USD", category:"currency", icon:"🇺🇸", currentPrice:5.85,    change24h: 0.32, unit:"R$/USD" },
-  { id:"cur-EUR", name:"Euro",              symbol:"EUR", category:"currency", icon:"🇪🇺", currentPrice:6.35,    change24h:-0.15, unit:"R$/EUR" },
-  { id:"cur-ARS", name:"Peso Argentino",    symbol:"ARS", category:"currency", icon:"🇦🇷", currentPrice:0.0048,  change24h: 0.10, unit:"R$/ARS" },
-  { id:"cur-PYG", name:"Guarani Paraguaio", symbol:"PYG", category:"currency", icon:"🇵🇾", currentPrice:0.00076, change24h:-0.05, unit:"R$/PYG" },
-  { id:"metal-XAU", name:"Ouro (grama)",  symbol:"XAU", category:"metal", icon:"🥇", currentPrice:856.9,  change24h: 0.45, unit:"R$/g" },
-  { id:"metal-XAG", name:"Prata (grama)", symbol:"XAG", category:"metal", icon:"🥈", currentPrice:13.58,  change24h:-0.30, unit:"R$/g" },
+const FALLBACK_ASSETS: Omit<AssetHistory, "data" | "dataSource" | "currentPrice" | "change24h" | "lastDate" | "missingDates">[] = [
+  { id:"b3-PETR4", name:"Petrobras PN",       symbol:"PETR4", category:"b3",       icon:"🛢️", unit:"R$/ação" },
+  { id:"b3-VALE3", name:"Vale ON",             symbol:"VALE3", category:"b3",       icon:"⛏️", unit:"R$/ação" },
+  { id:"b3-ITUB4", name:"Itaú Unibanco PN",   symbol:"ITUB4", category:"b3",       icon:"🏦", unit:"R$/ação" },
+  { id:"b3-BBDC4", name:"Bradesco PN",         symbol:"BBDC4", category:"b3",       icon:"🏦", unit:"R$/ação" },
+  { id:"b3-ABEV3", name:"Ambev ON",            symbol:"ABEV3", category:"b3",       icon:"🍺", unit:"R$/ação" },
+  { id:"b3-WEGE3", name:"WEG ON",              symbol:"WEGE3", category:"b3",       icon:"⚙️", unit:"R$/ação" },
+  { id:"b3-BBAS3", name:"Banco do Brasil ON",  symbol:"BBAS3", category:"b3",       icon:"🏦", unit:"R$/ação" },
+  { id:"b3-RENT3", name:"Localiza ON",         symbol:"RENT3", category:"b3",       icon:"🚗", unit:"R$/ação" },
+  { id:"b3-MGLU3", name:"Magazine Luiza ON",   symbol:"MGLU3", category:"b3",       icon:"🛒", unit:"R$/ação" },
+  { id:"b3-SUZB3", name:"Suzano ON",           symbol:"SUZB3", category:"b3",       icon:"🌲", unit:"R$/ação" },
+  { id:"crypto-bitcoin",     name:"Bitcoin",   symbol:"BTC",   category:"crypto",   icon:"₿",  unit:"R$/un." },
+  { id:"crypto-ethereum",    name:"Ethereum",  symbol:"ETH",   category:"crypto",   icon:"⟠",  unit:"R$/un." },
+  { id:"crypto-solana",      name:"Solana",    symbol:"SOL",   category:"crypto",   icon:"◎",  unit:"R$/un." },
+  { id:"crypto-binancecoin", name:"BNB",       symbol:"BNB",   category:"crypto",   icon:"🟡", unit:"R$/un." },
+  { id:"crypto-cardano",     name:"Cardano",   symbol:"ADA",   category:"crypto",   icon:"🔵", unit:"R$/un." },
+  { id:"crypto-ripple",      name:"XRP",       symbol:"XRP",   category:"crypto",   icon:"💧", unit:"R$/un." },
+  { id:"crypto-chainlink",   name:"Chainlink", symbol:"LINK",  category:"crypto",   icon:"🔗", unit:"R$/un." },
+  { id:"crypto-polkadot",    name:"Polkadot",  symbol:"DOT",   category:"crypto",   icon:"⬤",  unit:"R$/un." },
+  { id:"cur-USD", name:"Dólar Americano",   symbol:"USD", category:"currency", icon:"🇺🇸", unit:"R$/USD" },
+  { id:"cur-EUR", name:"Euro",              symbol:"EUR", category:"currency", icon:"🇪🇺", unit:"R$/EUR" },
+  { id:"cur-ARS", name:"Peso Argentino",    symbol:"ARS", category:"currency", icon:"🇦🇷", unit:"R$/ARS" },
+  { id:"cur-PYG", name:"Guarani Paraguaio", symbol:"PYG", category:"currency", icon:"🇵🇾", unit:"R$/PYG" },
+  { id:"metal-XAU", name:"Ouro (grama)",  symbol:"XAU", category:"metal", icon:"🥇", unit:"R$/g" },
+  { id:"metal-XAG", name:"Prata (grama)", symbol:"XAG", category:"metal", icon:"🥈", unit:"R$/g" },
 ];
 
 // ── Custom Tooltip ─────────────────────────────────────────────────────────
 const CustomTooltip = ({
   active, payload,
 }: { active?: boolean; payload?: { value: number; payload: ChartPoint }[] }) => {
-  if (!active || !payload?.length) return null;
+  if (!active || !payload?.length || payload[0].value == null) return null;
   return (
     <div className="bg-card border border-border rounded-xl px-3 py-2 shadow-lg text-sm">
       <p className="text-muted-foreground text-xs mb-0.5">{payload[0].payload.label}</p>
@@ -127,16 +130,11 @@ function readCachedSnapshot(): HistorySnapshot | null {
   } catch { return null; }
 }
 
-function toChartPoints(points: SnapshotPoint[], days: number): ChartPoint[] {
-  return points.slice(-days).map(point => ({
-    date: point.date,
-    value: point.price,
-    label: fmtDate(point.date),
-  }));
+function initialHistory() {
+  const cached = readCachedSnapshot();
+  const embedded = embeddedHistorySnapshot();
+  return !cached ? embedded : !embedded ? cached : Date.parse(cached.generatedAt) >= Date.parse(embedded.generatedAt) ? cached : embedded;
 }
-
-
-
 
 // ── Página principal ───────────────────────────────────────────────────────
 const HistoricoCotacoesPage = () => {
@@ -144,34 +142,26 @@ const HistoricoCotacoesPage = () => {
   const [category, setCategory]           = useState<CategoryKey>("b3");
   const [assets, setAssets]               = useState<AssetHistory[]>([]);
   const [selected, setSelected]           = useState<string | null>(null);
-  const [loading, setLoading]             = useState(() => !readCachedSnapshot());
-  const [isFallback, setIsFallback]       = useState(false);
-  const [lastUpdated, setLastUpdated]     = useState("");
-  const [snapshot, setSnapshot] = useState<HistorySnapshot | null>(() => readCachedSnapshot());
-  const [stale, setStale] = useState(false);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    let active = true;
-    const timeout = window.setTimeout(() => controller.abort(), 15_000);
-    fetch("/api.php?action=history_snapshot", { signal: controller.signal, cache: "default" })
-      .then(response => response.ok ? response.json() : Promise.reject(new Error("snapshot unavailable")))
-      .then((value: unknown) => {
-        if (!isHistorySnapshot(value)) throw new Error("invalid snapshot");
-        if (!active) return;
-        setSnapshot(value);
-        try { localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(value)); } catch { /* storage opcional */ }
-        setIsFallback(false);
-        setStale(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setIsFallback(!readCachedSnapshot());
-        setStale(true);
-      })
-      .finally(() => { window.clearTimeout(timeout); if (active) setLoading(false); });
-    return () => { active = false; window.clearTimeout(timeout); controller.abort(); };
-  }, []);
+  const query = useQuery({
+    queryKey: ["history_snapshot"],
+    initialData: initialHistory() ?? undefined,
+    initialDataUpdatedAt: 0,
+    staleTime: 300_000,
+    retry: false,
+    queryFn: async () => {
+      const response = await fetch("/api.php?action=history_snapshot", { signal: AbortSignal.timeout(15_000), cache: "no-cache" });
+      if (!response.ok) throw new Error("Histórico indisponível");
+      const value: unknown = await response.json();
+      if (!isHistorySnapshot(value)) throw new Error("Histórico inválido");
+      try { localStorage.setItem(SNAPSHOT_CACHE_KEY, JSON.stringify(value)); } catch { /* cache opcional */ }
+      return value;
+    },
+  });
+  const snapshot = query.data;
+  const loading = query.isPending;
+  const stale = query.isError;
+  const isFallback = !snapshot;
+  const [lastUpdated, setLastUpdated] = useState("");
 
   useEffect(() => {
     if (!snapshot) return;
@@ -184,15 +174,20 @@ const HistoricoCotacoesPage = () => {
     const days = PERIOD_DAYS[period];
     return FALLBACK_ASSETS.flatMap(meta => {
       const points = snapshot.assets[meta.category]?.[meta.symbol] ?? [];
-      if (points.length < 2) return [];
+      if (!points.length) return [];
       const currentPrice = points[points.length - 1].price;
-      const previousPrice = points[points.length - 2].price;
+      const previousPrice = points[points.length - 2]?.price ?? currentPrice;
+      const lastDate = points[points.length - 1].date;
+      const missingDates = snapshot.state?.[meta.category]?.[meta.symbol]?.missing_dates ?? [];
+      // Se todos os dias recentes falharem, mantém a última janela real, com data explícita.
+      const anchor = Date.parse(lastDate + "T12:00:00Z") < Date.now() - days * 86400000 ? new Date(lastDate + "T12:00:00Z") : new Date();
       return [{
         ...meta,
         currentPrice,
         change24h: previousPrice > 0 ? ((currentPrice - previousPrice) / previousPrice) * 100 : 0,
         dataSource: "db" as const,
-        data: toChartPoints(points, days),
+        lastDate, missingDates,
+        data: historyWindow(points, days, meta.category, missingDates, anchor),
       }];
     });
   }, [snapshot, period]);
@@ -226,10 +221,12 @@ const HistoricoCotacoesPage = () => {
     }
   };
 
-  const chartChange = selectedAsset?.data.length
-    ? ((selectedAsset.data[selectedAsset.data.length - 1].value - selectedAsset.data[0].value)
-       / selectedAsset.data[0].value) * 100
-    : 0;
+  const validChart = selectedAsset?.data.filter(point => point.value !== null) ?? [];
+  const chartChange = validChart.length > 1
+    ? ((validChart[validChart.length - 1].value! - validChart[0].value!) / validChart[0].value!) * 100 : 0;
+  const missingAssets = FALLBACK_ASSETS.filter(meta => meta.category === category && !assets.some(asset => asset.id === meta.id));
+  const gapDays = selectedAsset?.missingDates ?? [];
+  const oldPrice = selectedAsset && Date.parse(selectedAsset.lastDate + "T12:00:00Z") < Date.now() - (category === "b3" ? 4 : 2) * 86400000;
 
   const dataSourceLabel = () => "✓ Histórico real salvo no VicioCode";
   const dataSourceStyle = () => "bg-emerald-500/15 text-emerald-400";
@@ -301,15 +298,18 @@ const HistoricoCotacoesPage = () => {
         {isFallback && !loading && (
           <div className="flex items-start gap-3 mb-4 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-sm text-amber-300">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>Histórico indisponível no momento. Ainda não há uma cópia completa disponível; nenhum preço de exemplo será exibido.</span>
+            <span>Histórico indisponível no momento. Ainda não há uma cópia válida disponível; nenhum preço de exemplo será exibido.</span>
           </div>
         )}
         {snapshot && !loading && (
           <div className="flex items-start gap-3 mb-4 p-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-sm text-emerald-300">
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{stale ? "Não foi possível atualizar agora. Exibindo a última cópia completa salva, com a data indicada acima." : "Histórico real preparado automaticamente; data da cópia indicada acima."}</span>
+            <span>{stale ? "Não foi possível atualizar agora. Exibindo a última cópia válida salva, com a data indicada acima." : "Histórico real preparado automaticamente; confira também a data do último preço de cada ativo."}</span>
           </div>
         )}
+
+        {snapshot && (snapshot.partial || stale) && <p className="mb-4 text-sm text-amber-300" role="status">Cobertura parcial ou atualização pendente. Os preços existentes permanecem visíveis; dias sem dados não são estimados.</p>}
+        {missingAssets.length > 0 && !loading && <p className="mb-4 text-sm text-muted-foreground">Sem histórico nesta cópia: {missingAssets.map(a => a.symbol).join(", ")}. A recuperação é automática.</p>}
 
         {/* Filtros categoria + período */}
         <div className="flex flex-wrap items-center gap-2 mb-4">
@@ -371,7 +371,7 @@ const HistoricoCotacoesPage = () => {
                           <span className="font-display text-xl font-bold">{selectedAsset.symbol}</span>
                           <span className={`flex items-center gap-0.5 text-sm font-bold ${pctColor(selectedAsset.change24h)}`}>
                             {pctArrow(selectedAsset.change24h)}
-                            {selectedAsset.change24h > 0 ? "+" : ""}{selectedAsset.change24h.toFixed(2)}% (24h)
+                            {selectedAsset.change24h > 0 ? "+" : ""}{selectedAsset.change24h.toFixed(2)}% entre os últimos registros
                           </span>
                         </div>
                         <div className="text-sm text-muted-foreground">{selectedAsset.name}</div>
@@ -389,7 +389,12 @@ const HistoricoCotacoesPage = () => {
                     </div>
                   </div>
 
-                  {selectedAsset.data.length < 2 ? (
+                  <p className="text-xs text-muted-foreground mb-3">Último preço: {new Date(selectedAsset.lastDate + "T12:00:00").toLocaleDateString("pt-BR")}. Variação entre registros disponíveis, não em tempo real.</p>
+                  {(gapDays.length > 0 || oldPrice) && <div role="status" className="text-sm text-amber-300 mb-3 p-3 rounded-lg border border-amber-500/30 bg-amber-500/10">
+                    {gapDays.length > 0 ? `Faltam ${gapDays.length} dias no último ano: ${gapDays.slice(0, 5).map(fmtDate).join(", ")}${gapDays.length > 5 ? "…" : ""}. ` : "Há dias recentes ainda não confirmados pela fonte. "}
+                    Estamos recuperando. As lacunas ficam em branco, sem preços estimados.
+                  </div>}
+                  {validChart.length < 2 ? (
                     <div className="flex flex-col items-center justify-center h-64 gap-3 text-center px-4">
                       <Info className="h-10 w-10 text-muted-foreground/40" />
                       <div>
@@ -397,7 +402,7 @@ const HistoricoCotacoesPage = () => {
                           Histórico indisponível nesta cópia
                         </p>
                         <p className="text-xs text-muted-foreground/70 mt-1 max-w-sm">
-                          A última série completa permanece salva e será exibida assim que o servidor voltar a responder.
+                          Não há dois preços confirmados neste período. Os dados existentes permanecem salvos; experimente 1A.
                         </p>
                       </div>
                     </div>
@@ -430,7 +435,7 @@ const HistoricoCotacoesPage = () => {
                       />
                       <Tooltip content={<CustomTooltip />} />
                       <Area
-                        type="monotone" dataKey="value"
+                        type="linear" connectNulls={false} dataKey="value"
                         stroke={CAT_STROKE[selectedAsset.category]} strokeWidth={2}
                         fill={`url(#areaGrad-${selectedAsset.id})`} dot={false}
                         activeDot={{ r: 4, fill: CAT_STROKE[selectedAsset.category], strokeWidth: 0 }}
@@ -439,12 +444,12 @@ const HistoricoCotacoesPage = () => {
                   </ResponsiveContainer>
                   )}
 
-                  {selectedAsset.data.length > 1 && (() => {
-                    const vals    = selectedAsset.data.map(d => d.value);
+                  {validChart.length > 1 && (() => {
+                    const vals    = validChart.map(d => d.value!);
                     const minVal  = Math.min(...vals);
                     const maxVal  = Math.max(...vals);
-                    const minDate = selectedAsset.data[vals.indexOf(minVal)]?.label;
-                    const maxDate = selectedAsset.data[vals.indexOf(maxVal)]?.label;
+                    const minDate = validChart[vals.indexOf(minVal)]?.label;
+                    const maxDate = validChart[vals.indexOf(maxVal)]?.label;
                     return (
                       <div className="grid grid-cols-3 gap-3 mt-4 pt-3 border-t border-border">
                         <div className="text-center">
@@ -453,9 +458,9 @@ const HistoricoCotacoesPage = () => {
                           <div className="text-[10px] text-muted-foreground">{minDate}</div>
                         </div>
                         <div className="text-center">
-                          <div className="text-[10px] text-muted-foreground mb-0.5">Atual</div>
+                          <div className="text-[10px] text-muted-foreground mb-0.5">Último preço</div>
                           <div className="text-sm font-bold">{fmtBRL(selectedAsset.currentPrice)}</div>
-                          <div className="text-[10px] text-muted-foreground">agora</div>
+                          <div className="text-[10px] text-muted-foreground">{fmtDate(selectedAsset.lastDate)}</div>
                         </div>
                         <div className="text-center">
                           <div className="text-[10px] text-muted-foreground mb-0.5">Máxima</div>
@@ -468,7 +473,7 @@ const HistoricoCotacoesPage = () => {
                 </div>
               ) : (
                 <div className="bg-card border border-border rounded-2xl p-5 flex items-center justify-center h-80 text-muted-foreground">
-                  Selecione um ativo ao lado para ver o gráfico
+                  Não há preços confirmados nesta categoria. A recuperação é automática; as demais categorias permanecem disponíveis.
                 </div>
               )}
             </div>
@@ -510,7 +515,7 @@ const HistoricoCotacoesPage = () => {
                     <div className="mt-2 h-8 opacity-70">
                       <ResponsiveContainer key={`spark-${asset.id}`} width="100%" height={32}>
                         <LineChart data={asset.data.slice(-Math.min(30, asset.data.length))}>
-                          <Line type="monotone" dataKey="value" stroke={CAT_STROKE[asset.category]} strokeWidth={1.5} dot={false} />
+                          <Line type="linear" connectNulls={false} dataKey="value" stroke={CAT_STROKE[asset.category]} strokeWidth={1.5} dot={false} />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
