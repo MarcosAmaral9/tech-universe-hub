@@ -160,3 +160,27 @@ curl -fsS -X POST -H 'X-Cron-Secret: SEU_SEGREDO' 'https://viciocode.com/api.php
 - Tokens ficam somente no arquivo privado: `$BRAPI_TOKEN`, `$ALPHA_VANTAGE_KEY` (reserva opcional), `$COINGECKO_API_KEY` (Demo) ou `$COINGECKO_PRO_API_KEY` (Pro). O acesso a 365 dias depende do plano contratado; token não desbloqueia recursos fora do plano.
 - Os dados já publicáveis são publicados antes das consultas. A cópia anterior não é apagada se uma fonte falhar. O endpoint legado `history_bootstrap` agora usa o mesmo motor protegido, sem implementação separada.
 - Confirme a tarefa automática no hPanel a cada 15 minutos com o POST e `X-Cron-Secret` documentados acima. Os visitantes não executam comandos e não usam tokens. Consulte `history_status` protegido para cobertura e `history_snapshot` público para confirmar HTTP 200; a prévia estática não executa PHP.
+
+
+## Histórico com lacunas — revisão 21/12/2026
+
+### Ativar o agendamento do GitHub
+1. No repositório: Settings → Secrets and variables → Actions → New repository secret.
+2. Nome `HOSTINGER_CRON_SECRET`; valor igual a `$CRON_SECRET` no `.env.php` privado da Hostinger. Não coloque no chat ou na URL.
+3. Actions → Atualiza cotações na Hostinger → Run workflow. Agenda nos minutos 7 e 37, com possíveis atrasos do GitHub. O cron do hPanel pode continuar como reserva; a trava na Hostinger impede execução concorrente.
+4. Actions → Verifica histórico e cotações → Run workflow. Agenda diária às 12:23 UTC. Verifica datas reais de cada ativo, widgets e lacunas com mais de dois dias; B3 tolera três dias de idade. O relógio da publicação sozinho não prova preço atualizado.
+5. GitHub → Settings da conta → Notifications → Actions: habilite e-mails de falhas para as execuções desejadas. O fluxo não envia e-mail próprio; depende das notificações do GitHub.
+
+### Enviar a API atualizada (não vai no envio automático)
+1. Baixe `/public_html/api.php` atual e guarde fora de `public_html` como backup privado.
+2. Envie `public/api.php` da revisão atual para `/public_html/api.php`. Preserve `.env.php`, `cache/`, `avatars/` e MySQL.
+3. Aguarde o envio automático das páginas da mesma revisão; abra `/api.php?action=health` e confirme `2026-12-21.1`.
+4. Execute o cron protegido. Ele atualiza cotações atuais primeiro e usa o tempo restante para lacunas, em até 260 segundos de trabalho. Cripto: no máximo dois históricos por rodada, com 15 segundos de pausa; falhas recebem novas tentativas de 30 minutos a 6 horas. Limites do plano da fonte ainda podem impedir recuperação.
+5. Abra `/api.php?action=history_snapshot`: deve retornar 200 se existir qualquer preço válido. `partial`, `state` e `missing_dates` identificam o que falta. Gráficos preservam dados reais e não ligam lacunas. B3 usa datas de pregão confirmadas por outras séries, não uma lista presumida de feriados; um dia ausente em todas as ações não pode ser identificado como pregão com certeza.
+6. Câmbio/metais usam o espelho oficial do mesmo conjunto de dados quando a CDN falha. Isso não garante dados que o provedor não possui. Não foi adicionada fonte de preços incompatíveis para cripto.
+
+### Abertura imediata
+A publicação consulta somente `history_snapshot` público e incorpora a cópia validada no JavaScript. O GitHub guarda a última cópia em seu cache. Se a consulta falhar, preserva a cópia; sem nenhuma cópia real, publica normalmente, sem preços inventados. Na página, a cópia inicial aparece antes da resposta da API e é atualizada numa única consulta agregada. Cache do GitHub pode expirar; a primeira publicação depende de uma resposta pública válida.
+
+### Verificação e reversão
+`bun run test -- --maxWorkers=2 src/test/marketRecovery.test.ts src/test/historySnapshot.test.ts src/test/serviceRecovery.test.tsx` e `php scripts/test-api-recovery.php`. Testes não alteram MySQL real nem consultam provedores. Em falha após upload, restaure o backup privado de `api.php` e páginas da revisão correspondente, sem apagar históricos ou segredos.

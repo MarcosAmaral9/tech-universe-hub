@@ -3,7 +3,7 @@
 ## Envio automático para Hostinger
 - [x] Substituir ImageMagick por Sharp; teste sem ImageMagick passou e preparação completa validou 255 artigos e 338 páginas.
 - [x] Corrigir instalação e avisos de runtime do GitHub Actions; validar YAML, simulação da instalação e preservação dos arquivos na Hostinger.
-- [ ] Confirmar execução e transferência reais no GitHub Actions (depende do resultado no GitHub e das credenciais FTP).
+- [x] Transferência real confirmada pelo proprietário; artigos novos apareceram na Hostinger.
 
 - [x] Corrigir recuperação automática de lacunas dos 24 ativos e testar cobertura e preservação da publicação.
 - [ ] Ativar e validar recuperação real: bloqueado por falta de acesso ao upload, tokens privados e agendamento na Hostinger.
@@ -45,9 +45,11 @@
 - [x] Gerar o catálogo no HTML estático, adicionar testes e validar desktop, celular e leitura sem JavaScript.
 
 ## Histórico de cotações — plano aprovado
-- [ ] Passo 2: agendamento protegido pelo GitHub (ativação depende do segredo HOSTINGER_CRON_SECRET).
-- [ ] Passo 3: verificação diária de atrasos e lacunas; notificações dependem das preferências do GitHub do proprietário.
-- [ ] Passo 5: incorporar a última cópia pública validada na publicação, sem bloquear o envio se a API estiver indisponível.
-- [ ] Passo 4: recuperar lacunas com tentativas espaçadas; publicar dados reais parciais com aviso e preservar preços anteriores.
-- [ ] Testar recuperação, alertas, gráficos com lacunas e abertura imediata.
+- [x] Preparar passo 2: agendamento protegido pelo GitHub (ativação depende do segredo HOSTINGER_CRON_SECRET).
+- [x] Preparar passo 3: verificação diária de atrasos e lacunas; notificações dependem das preferências do GitHub do proprietário.
+- [x] Preparar passo 5: incorporar a última cópia pública validada na publicação, sem bloquear o envio se a API estiver indisponível.
+- [x] Preparar passo 4: recuperar lacunas com tentativas espaçadas; publicar dados reais parciais com aviso e preservar preços anteriores.
+- [x] Testar recuperação, alertas, gráficos com lacunas e preservação após falha na prévia.
+- [ ] Ativar agendamento e notificações no GitHub (segredo e preferências do proprietário).
+- [x] Preparação completa passou (255 artigos/338 páginas); gráfico com cópia real apareceu antes da resposta da API.
 - [ ] Publicar api.php com backup privado na Hostinger e confirmar o resultado real (ação do proprietário).

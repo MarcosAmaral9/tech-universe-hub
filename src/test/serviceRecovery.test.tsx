@@ -29,6 +29,8 @@ describe("cópia completa do histórico", () => {
     expect(isHistorySnapshot(snapshot)).toBe(true);
     snapshot.assets.b3.PETR4 = completeSnapshot().assets.b3.PETR4;
     snapshot.assets.b3.SUZB3 = [];
+    expect(isHistorySnapshot(snapshot)).toBe(true);
+    delete snapshot.assets.b3.SUZB3;
     expect(isHistorySnapshot(snapshot)).toBe(false);
   });
   it("aceita séries parciais mas rejeita preços inválidos", () => {

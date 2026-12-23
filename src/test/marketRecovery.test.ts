@@ -47,7 +47,8 @@ describe('alarmes', () => {
     expect(problems).toContain('rates: cotações atuais ausentes ou antigas');
   });
   it('tolera a última sexta-feira da B3 até segunda-feira', () => {
-    const f = {generatedAt:'2026-12-21',assets:{b3:{PETR4:[{date:'2026-12-18',price:10}]}}};
+    const f = fixture();
+    for (const [group,codes] of Object.entries(HISTORY_ASSETS)) for (const code of codes) f.assets[group][code] = [{date: group === 'b3' ? '2026-12-18' : '2026-12-21',price:10}];
     const widgets = Object.fromEntries(['b3','crypto','rates'].map(k => [k,{_meta:{updatedAt:'2026-12-21T00:00:00Z'}}]));
     expect(marketHealthProblems(f,widgets,new Date('2026-12-21T12:00:00Z'))).toEqual([]);
   });

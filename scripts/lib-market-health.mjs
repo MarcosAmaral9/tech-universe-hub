@@ -1,3 +1,4 @@
+import { HISTORY_CODES } from './lib-history-data.mjs';
 export function cronProblems(result) {
   if (result?.action !== 'cron_refresh' || !result?.timestamp) return ['Resposta inesperada do cron'];
   const problems = [];
@@ -23,7 +24,8 @@ export function marketHealthProblems(snapshot, widgets, now = new Date()) {
   const age = iso => (now.getTime() - Date.parse(iso)) / 86_400_000;
   for (const [group, assets] of Object.entries(snapshot.assets)) {
     const limit = group === 'b3' ? 3 : 2;
-    for (const [code, points] of Object.entries(assets)) {
+    for (const code of HISTORY_CODES[group] ?? []) {
+      const points = assets[code] ?? [];
       const last = points.at(-1)?.date;
       if (!last || !Number.isFinite(age(last + 'T12:00:00Z')) || age(last + 'T12:00:00Z') > limit) {
         problems.push(`${group}/${code}: último preço ${last ?? 'ausente'}`);

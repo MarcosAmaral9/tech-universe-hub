@@ -15,7 +15,11 @@ function check(bool $condition, string $label): void {
     echo "OK: $label\n";
 }
 define('VC_TARGET_B3_POINTS', 240);
-foreach (['missingHistoryDates', 'historyRetryDelay', 'historyCoverageNeedsRepair', 'nextBackfillGroup', 'validHistorySnapshot', 'buildHistorySnapshot', 'publishHistorySnapshot', 'ensurePostViewsSchema'] as $name) loadApiFunction($name, $source);
+define('VC_BACKFILL_CRYPTO', ['BTC'=>'bitcoin','ETH'=>'ethereum']);
+foreach (['normalizeMarketCoins', 'missingHistoryDates', 'historyRetryDelay', 'historyCoverageNeedsRepair', 'nextBackfillGroup', 'validHistorySnapshot', 'buildHistorySnapshot', 'publishHistorySnapshot', 'ensurePostViewsSchema'] as $name) loadApiFunction($name, $source);
+check(normalizeMarketCoins(['error'=>'quota']) === [], 'Recusa erro de provedor sem sobrescrever cache de cripto');
+$coins = normalizeMarketCoins(['bitcoin'=>['brl'=>10,'brl_24h_change'=>2]]);
+check(count($coins) === 1 && $coins[0]['symbol'] === 'btc' && $coins[0]['current_price'] === 10.0, 'Normaliza preço real do endpoint simples');
 $today = '2026-10-26';
 $dates = [];
 for ($day = 1; $day <= 365; $day++) $dates[] = date('Y-m-d', strtotime("$today -$day days"));
@@ -69,7 +73,7 @@ try {
     $stored = json_decode(file_get_contents(cacheDir() . '/viciocode_history_snapshot.json'), true);
     check(count($stored['assets']['crypto']['BTC']) === 1 && count($stored['assets']['crypto']['ETH']) === 0, 'Não fabrica preços de ativos ausentes');
     $preserved = buildHistorySnapshot(new RowsPDO());
-    check($preserved['assets']['crypto']['BTC'][0]['price'] === 10.0, 'Mantém preço anterior quando coleta nova está vazia');
+    check((float)$preserved['assets']['crypto']['BTC'][0]['price'] === 10.0, 'Mantém preço anterior quando coleta nova está vazia');
     check(historyRetryDelay(1) === 1800 && historyRetryDelay(2) === 3600 && historyRetryDelay(20) === 21600, 'Novas tentativas espaçadas de 30 minutos a 6 horas');
     $gap = date('Y-m-d', strtotime('-2 days'));
     check(in_array($gap, missingHistoryDates('crypto', [$date], date('Y-m-d')), true), 'Lista dias exatos que faltam');

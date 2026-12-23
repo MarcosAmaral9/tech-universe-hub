@@ -2,11 +2,11 @@
 
 - Keep dynamic and authenticated features on Hostinger PHP/MySQL; do not introduce another backend because production depends on `public/api.php` and the Hostinger database.
 - Keep authentication in Secure, HttpOnly, SameSite cookies and derive user identity server-side because client-provided identities are forgeable.
-- Keep credentials only in Hostinger `/public_html/.env.php`, never in tracked source or browser storage, because the repository and frontend are public.
-- Serve public market history only from an atomically published complete snapshot; only the protected Hostinger cron may call market providers.
+- Keep provider credentials in Hostinger `/public_html/.env.php`; store only its cron caller secret in GitHub Actions secrets, never in source or browser storage, because both callers must stay private.
+- Serve public market history from an atomically published validated snapshot, including partial real series with explicit gaps; only the protected Hostinger cron may call providers, because missing dates must not hide valid prices.
 - Run history recovery inside the protected cron before responding, inspect missing dates rather than only counts, and share the budget across provider groups so interrupted background work and stale rows cannot silently stop recovery.
 - Register each new editorial post in `posts.ts` and `App.tsx`, then derive SEO, sitemaps and feeds from that single post record to prevent metadata drift.
-- Public snapshot reads must never create schemas or assemble snapshots; validate all expected series and preserve the last complete publication because incomplete or fabricated prices must not reach visitors.
+- Public snapshot reads never create schemas or assemble snapshots; validate all expected asset identities and every available price, retaining previous valid points because gaps must not erase history.
 - Release PHP API changes through a controlled Hostinger upload with private rollback backups alongside matching frontend revisions because the automated FTP deployment deliberately preserves `api.php`.
 - Prepare Hostinger releases with Node.js 22 and npm install in GitHub Actions, then upload only validated dist output; this tolerates the environment's stale npm lockfile without publishing source files.
 - Upload Hostinger releases with `scripts/deploy-hostinger-ftp.sh` (lftp over FTPS, size verification, curl repair of incomplete files), because the FTP deploy action dropped connections mid-transfer.
@@ -20,3 +20,5 @@
 
 - Populate the Star Wars portal from post slugs beginning with `star-wars-`, including its static listing, so new articles appear without duplicating records.
 - Keep Star Wars films, series and animations in `src/data/starWarsCatalog.ts` as the single literal-data source for both React and static HTML, with an official URL per title so dates and credits stay verifiable.
+
+- Let GitHub schedule the protected Hostinger refresh and a public daily health check, and embed only validated public history at release time with cached fallback, because visitors must never initiate recovery or wait for providers.

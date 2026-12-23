@@ -178,7 +178,11 @@ const HistoricoCotacoesPage = () => {
       const currentPrice = points[points.length - 1].price;
       const previousPrice = points[points.length - 2]?.price ?? currentPrice;
       const lastDate = points[points.length - 1].date;
-      const missingDates = snapshot.state?.[meta.category]?.[meta.symbol]?.missing_dates ?? [];
+      const confirmedB3Dates = Object.values(snapshot.assets.b3).flatMap(series => series.map(p => p.date)).filter(date => new Date(date + "T12:00:00Z").getUTCDay() !== 0 && new Date(date + "T12:00:00Z").getUTCDay() !== 6);
+      const known = new Set(points.map(p => p.date));
+      const missingDates = snapshot.state?.[meta.category]?.[meta.symbol]?.missing_dates
+        ?? (meta.category === "b3" ? [...new Set(confirmedB3Dates)].filter(date => !known.has(date))
+          : historyWindow(points, 365, meta.category).filter(point => point.value === null).map(point => point.date));
       // Se todos os dias recentes falharem, mantém a última janela real, com data explícita.
       const anchor = Date.parse(lastDate + "T12:00:00Z") < Date.now() - days * 86400000 ? new Date(lastDate + "T12:00:00Z") : new Date();
       return [{
@@ -437,7 +441,7 @@ const HistoricoCotacoesPage = () => {
                       <Area
                         type="linear" connectNulls={false} dataKey="value"
                         stroke={CAT_STROKE[selectedAsset.category]} strokeWidth={2}
-                        fill={`url(#areaGrad-${selectedAsset.id})`} dot={false}
+                        fill={`url(#areaGrad-${selectedAsset.id})`} dot={{ r: 2 }}
                         activeDot={{ r: 4, fill: CAT_STROKE[selectedAsset.category], strokeWidth: 0 }}
                       />
                     </AreaChart>

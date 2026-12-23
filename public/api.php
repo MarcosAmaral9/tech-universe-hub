@@ -565,7 +565,7 @@ if ($method === 'GET' && $action === 'test_widgets') {
 
 
     // Test crypto (CoinGecko)
-    $raw = httpGet('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=brl', 8);
+    $raw = httpGet($cgBase . '/simple/price?ids=bitcoin&vs_currencies=brl', 8);
     if ($raw) {
         $data = json_decode($raw, true);
         $results['crypto'] = [
@@ -665,8 +665,9 @@ if ($method === 'GET' && $action === 'b3') {
 
 
 // ─── Helper: salva snapshot de preços no histórico ──────────────────────────
-function saveHistorySnapshots(PDO $pdo, string $assetType, array $assets): void {
-    $today = date('Y-m-d');
+function saveHistorySnapshots(PDO $pdo, string $assetType, array $assets, ?string $priceDate = null): void {
+    $today = $priceDate ?? date('Y-m-d');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $today)) return;
     $stmt = $pdo->prepare(
         'INSERT INTO price_history (asset_type, asset_code, price, price_date)
          VALUES (:type, :code, :price, :date)
@@ -933,6 +934,23 @@ function coingeckoConfig(): array {
 }
 
 // Uma moeda = uma resposta com o ano disponível no plano do provedor.
+function normalizeMarketCoins($data): array {
+    if (!is_array($data)) return [];
+    $coins = [];
+    foreach (VC_BACKFILL_CRYPTO as $symbol => $id) {
+        foreach ($data as $coin) {
+            if (is_array($coin) && ($coin['id'] ?? '') === $id && is_numeric($coin['current_price'] ?? null)
+                && is_finite((float)$coin['current_price']) && $coin['current_price'] > 0) {
+                $coin['symbol'] = strtolower($symbol); $coins[] = $coin; break;
+            }
+        }
+        if (empty($data[$id]) || !is_numeric($data[$id]['brl'] ?? null) || $data[$id]['brl'] <= 0) continue;
+        $coins[] = ['id' => $id, 'symbol' => strtolower($symbol), 'current_price' => (float)$data[$id]['brl'],
+            'price_change_percentage_24h' => $data[$id]['brl_24h_change'] ?? null];
+    }
+    return $coins;
+}
+
 function backfillCrypto(PDO $db, string $sym, string $coinId, int $days = 365): array {
     [$base, $headers] = coingeckoConfig();
     $cgDays = min(max($days, 30), 365);
@@ -950,7 +968,8 @@ function backfillCrypto(PDO $db, string $sym, string $coinId, int $days = 365): 
     }
     ksort($byDate);
     $ins = $db->prepare('INSERT INTO price_history (asset_type, asset_code, price, price_date) VALUES ("crypto", :code, :price, :date) ON DUPLICATE KEY UPDATE price = VALUES(price)');
-    foreach ($byDate as $d => $p) $ins->execute([':code' => $sym, ':price' => $p, ':date' => $d]);
+    $existing = array_fill_keys(historyDates($db, 'crypto', $sym), true);
+    foreach ($byDate as $d => $p) if (!isset($existing[$d])) $ins->execute([':code' => $sym, ':price' => $p, ':date' => $d]);
     return ['saved' => count($byDate), 'source' => 'coingecko'];
 }
 
@@ -996,6 +1015,7 @@ function parseBrapiHistory($data): array {
 
 // Uma ação B3 = 1 requisição brapi (token do .env.php, 1 ano), Alpha Vantage ou Yahoo como reserva
 function backfillB3(PDO $db, string $sym, int $days, string $avKey = ''): array {
+    $existing = array_fill_keys(historyDates($db, 'b3', $sym), true);
     $ins = $db->prepare('INSERT INTO price_history (asset_type, asset_code, price, price_date) VALUES ("b3", :code, :price, :date) ON DUPLICATE KEY UPDATE price = VALUES(price)');
 
     $brapiToken = (string)($GLOBALS['BRAPI_TOKEN'] ?? '');
@@ -1004,7 +1024,7 @@ function backfillB3(PDO $db, string $sym, int $days, string $avKey = ''): array 
             ["Authorization: Bearer {$brapiToken}", 'Accept: application/json']);
         $byDate = $raw ? parseBrapiHistory(json_decode($raw, true)) : [];
         if (count($byDate) >= 20) {
-            foreach ($byDate as $d => $p) $ins->execute([':code' => $sym, ':price' => $p, ':date' => $d]);
+            foreach ($byDate as $d => $p) if (!isset($existing[$d])) $ins->execute([':code' => $sym, ':price' => $p, ':date' => $d]);
             return ['saved' => count($byDate), 'source' => 'brapi'];
         }
     }
@@ -1018,7 +1038,7 @@ function backfillB3(PDO $db, string $sym, int $days, string $avKey = ''): array 
             $saved = 0;
             foreach ($data['Time Series (Daily)'] as $date => $ohlcv) {
                 $close = (float)($ohlcv['4. close'] ?? 0);
-                if ($close > 0) { $ins->execute([':code' => $sym, ':price' => round($close, 2), ':date' => $date]); $saved++; }
+                if ($close > 0 && !isset($existing[$date])) { $ins->execute([':code' => $sym, ':price' => round($close, 2), ':date' => $date]); $saved++; }
             }
             return ['saved' => $saved, 'source' => 'alpha-vantage'];
         }
@@ -1038,7 +1058,8 @@ function backfillB3(PDO $db, string $sym, int $days, string $avKey = ''): array 
     foreach ($stamps as $i => $ts) {
         $close = $closes[$i] ?? null;
         if ($close === null || $close <= 0) continue;
-        $ins->execute([':code' => $sym, ':price' => round((float)$close, 2), ':date' => date('Y-m-d', (int)$ts)]);
+        $date = date('Y-m-d', (int)$ts);
+        if (!isset($existing[$date])) $ins->execute([':code' => $sym, ':price' => round((float)$close, 2), ':date' => $date]);
         $saved++;
     }
     return ['saved' => $saved, 'source' => 'yahoo'];
@@ -1500,8 +1521,8 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
             // Consistente com PreciousMetalsWidget, CalculadorasFinanceiras e HistoricoCotacoesPage
             if (isset($ratesResult['XAUBRL']['bid'])) $histM['XAU'] = round((float)$ratesResult['XAUBRL']['bid'] / $TROY * 0.75, 4);
             if (isset($ratesResult['XAGBRL']['bid'])) $histM['XAG'] = round((float)$ratesResult['XAGBRL']['bid'] / $TROY * 0.925, 4);
-            if (!empty($histC)) saveHistorySnapshots($db, 'currency', $histC);
-            if (!empty($histM)) saveHistorySnapshots($db, 'metal', $histM);
+            if (!empty($histC) && !empty($dataFw['date'])) saveHistorySnapshots($db, 'currency', $histC, $dataFw['date']);
+            if (!empty($histM) && !empty($dataFw['date'])) saveHistorySnapshots($db, 'metal', $histM, $dataFw['date']);
         }
         @file_put_contents(cacheDir() . '/viciocode_rates_v2.json', json_encode($ratesResult));
         $results['rates'] = ['ok' => true, 'source' => 'fawazahmed', 'ms' => round((microtime(true) - $t0) * 1000)];
@@ -1512,9 +1533,10 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
 
     // ── 2. CRYPTO (CoinGecko) ─────────────────────────────────────────────
     $TTL_CRYPTO = 30 * 60;
-    $rawCg = httpGet('https://api.coingecko.com/api/v3/coins/markets?vs_currency=brl&ids=bitcoin,ethereum,solana,binancecoin,cardano,ripple,chainlink,polkadot&order=market_cap_desc&sparkline=false', 10);
-    if (!$rawCg) $rawCg = httpGet('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,cardano,ripple,chainlink,polkadot&vs_currencies=brl&include_24hr_change=true', 8);
-    $cgData = $rawCg ? json_decode($rawCg, true) : null;
+    [$cgBase, $cgHeaders] = coingeckoConfig();
+    $rawCg = httpGet($cgBase . '/coins/markets?vs_currency=brl&ids=bitcoin,ethereum,solana,binancecoin,cardano,ripple,chainlink,polkadot&order=market_cap_desc&sparkline=false', 10, $cgHeaders);
+    if (!$rawCg) $rawCg = httpGet('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana,binancecoin,cardano,ripple,chainlink,polkadot&vs_currencies=brl&include_24hr_change=true', 8, $cgHeaders);
+    $cgData = normalizeMarketCoins($rawCg ? json_decode($rawCg, true) : null);
     if (!empty($cgData) && is_array($cgData) && count($cgData) > 0) {
         $cryptoResult = ['coins' => $cgData, '_meta' => ['source' => 'coingecko', 'from_cache' => false, 'updatedAt' => date('c'), 'expiresAt' => date('c', time() + $TTL_CRYPTO)]];
         if ($db) {
@@ -1563,7 +1585,12 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
             dbCacheSave($db, 'b3', $b3Result);
             $histB3 = [];
             foreach ($brapiData['results'] as $s) if (isset($s['symbol'], $s['regularMarketPrice']) && $s['regularMarketPrice'] > 0) $histB3[$s['symbol']] = (float)$s['regularMarketPrice'];
-            if (!empty($histB3)) saveHistorySnapshots($db, 'b3', $histB3);
+            foreach ($brapiData['results'] as $s) {
+                if (!empty($s['regularMarketTime']) && isset($histB3[$s['symbol']])) {
+                    $ts = is_numeric($s['regularMarketTime']) ? (int)$s['regularMarketTime'] : strtotime($s['regularMarketTime']);
+                    if ($ts) saveHistorySnapshots($db, 'b3', [$s['symbol'] => $histB3[$s['symbol']]], date('Y-m-d', $ts));
+                }
+            }
         }
         @file_put_contents(cacheDir() . '/viciocode_b3_v2.json', json_encode($b3Result));
         $results['b3'] = ['ok' => true, 'source' => 'brapi', 'tickers' => count($brapiData['results']), 'ms' => round((microtime(true) - $t0) * 1000)];
@@ -1581,7 +1608,7 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
                     $prev = $meta['chartPreviousClose'] ?? $meta['regularMarketPrice'];
                     $price = $meta['regularMarketPrice'];
                     $pct = $prev > 0 ? round((($price - $prev) / $prev) * 100, 2) : 0;
-                    $yfResults[] = ['symbol' => str_replace('.SA', '', $ticker), 'shortName' => $meta['shortName'] ?? str_replace('.SA', '', $ticker), 'regularMarketPrice' => $price, 'regularMarketChangePercent' => $pct];
+                    $yfResults[] = ['symbol' => str_replace('.SA', '', $ticker), 'shortName' => $meta['shortName'] ?? str_replace('.SA', '', $ticker), 'regularMarketPrice' => $price, 'regularMarketChangePercent' => $pct, 'regularMarketTime' => $meta['regularMarketTime'] ?? null];
                 }
             }
             usleep(200000);
@@ -1592,7 +1619,7 @@ if ($method === 'POST' && in_array($action, ['cron_refresh', 'history_bootstrap'
                 dbCacheSave($db, 'b3', $b3Result);
                 $histB3 = [];
                 foreach ($yfResults as $s) if (isset($s['symbol'], $s['regularMarketPrice']) && $s['regularMarketPrice'] > 0) $histB3[$s['symbol']] = (float)$s['regularMarketPrice'];
-                if (!empty($histB3)) saveHistorySnapshots($db, 'b3', $histB3);
+                foreach ($yfResults as $s) if (!empty($s['regularMarketTime'])) saveHistorySnapshots($db, 'b3', [$s['symbol'] => $histB3[$s['symbol']]], date('Y-m-d', (int)$s['regularMarketTime']));
             }
             @file_put_contents(cacheDir() . '/viciocode_b3_v2.json', json_encode($b3Result));
             $results['b3'] = ['ok' => true, 'source' => 'yahoo', 'tickers' => count($yfResults), 'ms' => round((microtime(true) - $t0) * 1000)];
