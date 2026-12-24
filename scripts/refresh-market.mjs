@@ -1,4 +1,4 @@
-import { cronProblems } from './lib-market-health.mjs';
+import { cronProblems, cronWarnings } from './lib-market-health.mjs';
 const secret = process.env.HOSTINGER_CRON_SECRET;
 if (!secret) {
   console.error('Cadastre HOSTINGER_CRON_SECRET nos segredos do GitHub, igual ao CRON_SECRET privado da Hostinger.');
@@ -15,6 +15,7 @@ try {
     if (!response.ok) throw new Error(`Hostinger respondeu HTTP ${response.status}`);
     const result = await response.json();
     const problems = cronProblems(result);
+    for (const warning of cronWarnings(result)) console.log(`Aviso: ${warning}`);
     console.log('A tarefa terminou. A verificação diária confere as datas e a disponibilidade pública.');
     if (problems.length) throw new Error(problems.join('; '));
   }

@@ -171,6 +171,8 @@ curl -fsS -X POST -H 'X-Cron-Secret: SEU_SEGREDO' 'https://viciocode.com/api.php
 4. Actions → Verifica histórico e cotações → Run workflow. Agenda diária às 12:23 UTC. Verifica datas reais de cada ativo, widgets e lacunas com mais de dois dias; B3 tolera três dias de idade. O relógio da publicação sozinho não prova preço atualizado.
 5. GitHub → Settings da conta → Notifications → Actions: habilite e-mails de falhas para as execuções desejadas. O fluxo não envia e-mail próprio; depende das notificações do GitHub.
 
+O resultado `incomplete_provider_day` de câmbio/metais é registrado como aviso, sem reprovar a atualização. Falhas de autenticação, conexão, resposta inválida, cotações atuais e outros erros de recuperação continuam reprovando. A verificação diária continua alertando lacunas antigas: uma atualização bem-sucedida não garante histórico completo.
+
 ### Enviar a API atualizada (não vai no envio automático)
 1. Baixe `/public_html/api.php` atual e guarde fora de `public_html` como backup privado.
 2. Envie `public/api.php` da revisão atual para `/public_html/api.php`. Preserve `.env.php`, `cache/`, `avatars/` e MySQL.

@@ -10,12 +10,19 @@ export function cronProblems(result) {
         if (data?.error) problems.push(`${group}/${code}: recuperação recusada pela fonte`);
       }
     }
-    if (step.currency_error) problems.push('Câmbio/metais: dia incompleto na fonte');
+    if (step.currency_error && step.currency_error !== 'incomplete_provider_day') problems.push('Câmbio/metais: falha inesperada na recuperação');
   }
   for (const group of ['b3', 'crypto', 'rates']) {
     if (result.results?.[group]?.ok === false) problems.push(`${group}: cotações atuais não atualizadas`);
   }
   return problems;
+}
+
+export function cronWarnings(result) {
+  const history = result?.history ?? result?.results?.history;
+  return (history?.steps ?? []).some(step => step.currency_error === 'incomplete_provider_day')
+    ? ['Câmbio/metais: dia incompleto na fonte; recuperação pendente. Os preços disponíveis são preservados e a verificação diária continua alertando lacunas antigas.']
+    : [];
 }
 
 export function marketHealthProblems(snapshot, widgets, now = new Date()) {

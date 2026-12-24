@@ -2,8 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { isHistorySnapshot, HISTORY_ASSETS, historyWindow } from '@/lib/historySnapshot';
-import { cronProblems, marketHealthProblems } from '../../scripts/lib-market-health.mjs';
+import { cronProblems, cronWarnings, marketHealthProblems } from '../../scripts/lib-market-health.mjs';
 import { prepareHistoryBootstrap } from '../../scripts/prepare-history-bootstrap.mjs';
 
 function fixture() {
@@ -33,6 +34,31 @@ describe('preços reais e lacunas', () => {
   });
 });
 describe('alarmes', () => {
+  it('registra dia incompleto como aviso sem reprovar a atualização', () => {
+    const result = {action:'cron_refresh',timestamp:'2026-12-24',history:{steps:[{currency_error:'incomplete_provider_day'}, {currency_error:'incomplete_provider_day'}]}};
+    expect(cronProblems(result)).toEqual([]);
+    expect(cronWarnings(result)).toHaveLength(1);
+    expect(cronWarnings(result)[0]).toContain('recuperação pendente');
+  });
+  it('mantém falhas reais fatais mesmo quando há dia incompleto', () => {
+    const result = {action:'cron_refresh',timestamp:'2026-12-24',results:{rates:{ok:false},history:{steps:[{currency_error:'incomplete_provider_day'}, {currency_error:'unexpected'}]}}};
+    expect(cronWarnings(result)).toHaveLength(1);
+    expect(cronProblems(result)).toEqual(['Câmbio/metais: falha inesperada na recuperação', 'rates: cotações atuais não atualizadas']);
+  });
+  it('o chamador termina com sucesso para aviso e falha para cotações atuais não atualizadas', () => {
+    const run = (ratesOk: boolean) => {
+      const result = {action:'cron_refresh',timestamp:'2026-12-24',history:{steps:[{currency_error:'incomplete_provider_day'}]},results:{rates:{ok:ratesOk}}};
+      const preload = `globalThis.fetch = async () => ({ok:true,status:200,json:async()=>(${JSON.stringify(result)})});`;
+      return spawnSync(process.execPath, ['--import', `data:text/javascript,${encodeURIComponent(preload)}`, 'scripts/refresh-market.mjs'], {cwd:process.cwd(),encoding:'utf8',env:{...process.env,HOSTINGER_CRON_SECRET:'test-only-secret'}});
+    };
+    const warning = run(true);
+    expect(warning.status).toBe(0);
+    expect(warning.stdout).toContain('Aviso: Câmbio/metais');
+    expect(warning.stdout + warning.stderr).not.toContain('test-only-secret');
+    const failure = run(false);
+    expect(failure.status).toBe(1);
+    expect(failure.stderr).toContain('rates: cotações atuais não atualizadas');
+  });
   it('detecta recusa por ativo mesmo quando o cron responde HTTP 200', () => {
     expect(cronProblems({action:'cron_refresh',timestamp:'2026-12-21',history:{steps:[{crypto:{XRP:{error:'quota'}}}]}})).toEqual(['crypto/XRP: recuperação recusada pela fonte']);
   });

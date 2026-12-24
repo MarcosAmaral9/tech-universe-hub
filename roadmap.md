@@ -45,6 +45,8 @@
 - [x] Gerar o catálogo no HTML estático, adicionar testes e validar desktop, celular e leitura sem JavaScript.
 
 ## Histórico de cotações — plano aprovado
+- [x] Ajustar dia incompleto de câmbio/metais para aviso, mantendo falhas reais e alerta diário; testes do chamador e regras aprovados.
+- [x] Conferir lacuna real: 03/12/2026 nos quatro câmbios e dois metais; as duas fontes existentes respondem 404 para essa data.
 - [x] Preparar passo 2: agendamento protegido pelo GitHub (ativação depende do segredo HOSTINGER_CRON_SECRET).
 - [x] Preparar passo 3: verificação diária de atrasos e lacunas; notificações dependem das preferências do GitHub do proprietário.
 - [x] Preparar passo 5: incorporar a última cópia pública validada na publicação, sem bloquear o envio se a API estiver indisponível.
@@ -52,4 +54,4 @@
 - [x] Testar recuperação, alertas, gráficos com lacunas e preservação após falha na prévia.
 - [ ] Ativar agendamento e notificações no GitHub (segredo e preferências do proprietário).
 - [x] Preparação completa passou (255 artigos/338 páginas); gráfico com cópia real apareceu antes da resposta da API.
-- [ ] Publicar api.php com backup privado na Hostinger e confirmar o resultado real (ação do proprietário).
+- [x] Proprietário enviou api.php; versão 2026-12-21.1 confirmada e histórico público atualizado em 24/12/2026.
