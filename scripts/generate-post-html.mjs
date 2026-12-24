@@ -5,7 +5,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, postListing } from "./lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, staticShell, staticShellHead, postListing } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT     = path.resolve(__dirname, "..");
@@ -184,7 +184,7 @@ for (const post of posts) {
     }, null, 0)}</script>`;
 
   // Apply critical CSS: make full CSS non-blocking, inline critical styles
-  let html = stripped.replace("</head>", `${inject}\n  </head>`);
+  let html = stripped.replace("</head>", `${inject}\n${staticShellHead}\n  </head>`);
   
   // Find the blocking CSS link Vite generated and make it non-blocking
   html = html.replace(

@@ -15,7 +15,7 @@
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { buildRouteMap, extractArticleHtml, readStaticPosts, readStarWarsCatalog, starWarsCatalogHtml, staticShell, postListing } from "./lib-static-article.mjs";
+import { buildRouteMap, extractArticleHtml, readStaticPosts, readStarWarsCatalog, starWarsCatalogHtml, staticShell, staticShellHead, postListing } from "./lib-static-article.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -168,7 +168,7 @@ for (const p of allPaths) {
   const listingHtml = postListing(selection);
   const sectionsHtml = p === "/geek/star-wars" ? `${listingHtml}${catalogHtml}` : `${catalogHtml}${listingHtml}`;
   const content = `<h1>${title}</h1><p>${desc}</p>${extractArticleHtml(routes[p])}${sectionsHtml}`;
-  const html = stripped.replace("</head>", `${inject}\n  </head>`)
+  const html = stripped.replace("</head>", `${inject}\n${staticShellHead}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${staticShell(content)}</div>`);
   const outFile = path.join(DIST, `${p.replace(/^\//, "")}.html`);
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
@@ -177,7 +177,7 @@ for (const p of allPaths) {
 }
 
 // ── 5. Home: garante canonical self-referencial no index.html ────────────────
-let homeHtml = indexHtml;
+let homeHtml = indexHtml.replace("</head>", `${staticShellHead}\n</head>`);
 if (!/<link rel="canonical"/.test(homeHtml)) homeHtml = homeHtml.replace("</head>", `  <link rel="canonical" href="${BASE_URL}/" />\n</head>`);
 homeHtml = homeHtml.replace('<div id="root"></div>', `<div id="root">${staticShell(`<h1>VICIO&lt;CODE&gt; — IA, Finanças, Geek e Otaku</h1>${postListing(posts.slice(0, 20))}`)}</div>`);
 fs.writeFileSync(path.join(DIST, "index.html"), homeHtml, "utf8");

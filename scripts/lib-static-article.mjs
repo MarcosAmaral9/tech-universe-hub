@@ -211,8 +211,39 @@ export function extractArticleHtml(file, selectedName = null, seen = new Set()) 
   return out.join("");
 }
 
+// Inline in the head: the readable fallback is styled before any asset downloads.
+// All selectors stop matching once React replaces the shell; app/theme rules stay untouched.
+export const staticShellHead = `<style id="static-shell-css">
+body:has(.static-shell){margin:0;background:#0D0D0D;color:#E8E8E8}
+.static-shell{--shell-bg:#0D0D0D;--shell-card:#171717;--shell-text:#E8E8E8;--shell-muted:#ADADAD;--shell-accent:#00FF87;--shell-border:#303030;min-height:100vh;background:var(--shell-bg);color:var(--shell-text);font:16px/1.75 'DM Sans',system-ui,sans-serif;overflow-wrap:anywhere}
+.static-shell,.static-shell *{box-sizing:border-box}
+.static-shell header,.static-shell main,.static-shell footer{max-width:1200px;margin:0 auto;padding:24px 32px}
+.static-shell header{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--shell-border)}
+.static-shell header>a{font:700 24px/1.4 'JetBrains Mono',monospace;white-space:nowrap}
+.static-shell nav,.static-shell footer{display:flex;flex-wrap:wrap;gap:12px;color:var(--shell-muted);font-size:14px}
+.static-shell a{color:var(--shell-accent);text-decoration:none}
+.static-shell a:hover{text-decoration:underline}
+.static-shell a:focus-visible{outline:2px solid var(--shell-accent);outline-offset:4px}
+.static-shell main{padding-top:40px;padding-bottom:48px}
+.static-shell h1,.static-shell h2,.static-shell h3{font-family:'JetBrains Mono',monospace;line-height:1.4;color:var(--shell-text)}
+.static-shell h1{font-size:clamp(24px,3vw,36px);margin:0 0 24px}
+.static-shell h2{font-size:22px;margin:32px 0 16px}
+.static-shell h3{font-size:18px;margin:24px 0 12px}
+.static-shell p{margin:0 0 20px}
+.static-shell main>section{margin:24px 0;padding:24px;border:1px solid var(--shell-border);border-radius:12px;background:var(--shell-card)}
+.static-shell main>section>h2:first-child{margin-top:0}
+.static-shell main>section>p{color:var(--shell-muted);margin-bottom:0}
+.static-shell article{max-width:850px;margin:0 auto}
+.static-shell img{display:block;max-width:100%;height:auto;border-radius:12px;margin:24px 0}
+.static-shell table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:24px 0}
+.static-shell th,.static-shell td{padding:12px;text-align:left;border:1px solid var(--shell-border)}
+.static-shell blockquote{margin:24px 0;padding:16px 24px;border-left:3px solid var(--shell-accent);background:var(--shell-card)}
+.static-shell footer{border-top:1px solid var(--shell-border);padding-bottom:32px}
+@media(max-width:640px){.static-shell header{align-items:flex-start;flex-direction:column;gap:16px}.static-shell header,.static-shell main,.static-shell footer{padding:20px}.static-shell main>section{padding:20px}.static-shell h2{font-size:20px}}
+</style>`;
+
 export function staticShell(content) {
-  return `<header><a href="/">VICIO&lt;CODE&gt;</a><nav aria-label="Categorias"><a href="/ia">Inteligência Artificial</a> · <a href="/financas">Finanças</a> · <a href="/geek">Geek</a> · <a href="/otaku">Otaku</a> · <a href="/arquivo">Todos os artigos</a></nav></header><main>${content}</main><footer><a href="/sobre">Sobre</a> · <a href="/contato">Contato</a> · <a href="/privacidade">Privacidade</a> · <a href="/politica-conteudo">Política de conteúdo</a> · <a href="/publicidade">Publicidade</a></footer>`;
+  return `<div class="static-shell"><header><a href="/">VICIO&lt;CODE&gt;</a><nav aria-label="Categorias"><a href="/ia">Inteligência Artificial</a> · <a href="/financas">Finanças</a> · <a href="/geek">Geek</a> · <a href="/otaku">Otaku</a> · <a href="/arquivo">Todos os artigos</a></nav></header><main>${content}</main><footer><a href="/sobre">Sobre</a> · <a href="/contato">Contato</a> · <a href="/privacidade">Privacidade</a> · <a href="/politica-conteudo">Política de conteúdo</a> · <a href="/publicidade">Publicidade</a></footer></div>`;
 }
 export function postListing(posts) {
   return posts.map(p => `<section><h2><a href="/post/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a></h2><p>${escapeHtml(p.excerpt)}</p></section>`).join("");
