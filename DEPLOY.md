@@ -1,5 +1,13 @@
 # Deploy — VicioCode → Hostinger
 
+## Preparação da fila social
+
+- `npm run build` prepara automaticamente `dist/assets/social/queue.json` e duas artes JPEG por artigo, com as capas exatas de `posts.ts`: Instagram 1080×1350 e TikTok manual 1080×1920. O fluxo de envio existente leva esses arquivos junto das páginas; não precisa de novos segredos e não altera `api.php`.
+- Para conferir separadamente: `npm run social:prepare`. Em testes, `STATIC_OUTPUT_DIR=/tmp/social-check` muda a pasta de saída; `SOCIAL_ARTWORK_LIMIT=1` limita somente as artes, não a fila completa.
+- A fila é cronológica, sem duplicar slugs, com desempate por ID e dois horários relativos ao início da campanha (12h e 19h de Brasília). Não define uma data de início nem registra entregas fictícias.
+- O Painel Social mostra todos os artigos com pesquisa, filtro, paginação, prévia, download JPEG e legenda base factual derivada do título/resumo. Preparar essas artes não chama Gemini.
+- Automação permanece desligada. A próxima etapa precisa de estado persistente no MySQL da Hostinger, ações protegidas em `api.php`, validação das credenciais privadas do Instagram, trava contra duplicação e confirmação de novos artigos em produção antes de priorizá-los. TikTok continua manual e não bloqueia o Instagram.
+
 Pipeline automatizado que garante que **TODOS** os arquivos de `dist/`
 (incluindo `dist/post/*.html` e `dist/sitemap.xml`) cheguem juntos no
 `public_html/` da Hostinger. Nunca mais upload parcial.

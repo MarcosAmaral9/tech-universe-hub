@@ -17,6 +17,7 @@ import {
   Hash, MessageSquare, Megaphone, Anchor, Download,
 } from "lucide-react";
 import SocialHistoryPanel from "@/components/social/SocialHistoryPanel";
+import SocialQueuePanel from "@/components/social/SocialQueuePanel";
 import { saveToHistory } from "@/components/social/socialHistoryUtils";
 
 const COUNTER_KEY = "viciocode_social_gen_count";
@@ -213,6 +214,7 @@ const SocialPanelPage = () => {
       )}
 
       {/* ── Seleção de artigo ── */}
+      <SocialQueuePanel />
       <Card className="border-primary/20">
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">

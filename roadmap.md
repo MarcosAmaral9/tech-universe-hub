@@ -1,5 +1,13 @@
 # Roadmap
 
+## Fila social — Instagram primeiro, TikTok manual
+- [ ] Preparar fila cronológica e planejamento de dois artigos antigos por dia às 12h/19h de Brasília.
+- [ ] Criar artes 4:5 e 9:16 com as capas reais, manifesto e preparação automática na entrega das páginas.
+- [ ] Exibir fila pesquisável no Painel Social com prévia, downloads e legenda sem consumir IA.
+- [ ] Validar ordem, horários, dimensões, downloads e painel na prévia.
+- [ ] Ativar publicações no Instagram, estados no MySQL e prioridade de novidades após confirmar produção (depende da próxima etapa da API e credenciais privadas na Hostinger).
+- TikTok permanece manual; não depende da aprovação do app nesta etapa.
+
 ## Envio automático para Hostinger
 - [x] Substituir ImageMagick por Sharp; teste sem ImageMagick passou e preparação completa validou 255 artigos e 338 páginas.
 - [x] Corrigir instalação e avisos de runtime do GitHub Actions; validar YAML, simulação da instalação e preservação dos arquivos na Hostinger.

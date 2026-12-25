@@ -22,3 +22,4 @@
 - Keep Star Wars films, series and animations in `src/data/starWarsCatalog.ts` as the single literal-data source for both React and static HTML, with an official URL per title so dates and credits stay verifiable.
 
 - Let GitHub schedule the protected Hostinger refresh and a public daily health check, and embed only validated public history at release time with cached fallback, because visitors must never initiate recovery or wait for providers.
+- Derive the social campaign manifest from literal post metadata and exact imported covers; share queue/artwork helpers between the panel and Sharp release generator, keeping planning separate from future MySQL delivery states to prevent fabricated publication status.
