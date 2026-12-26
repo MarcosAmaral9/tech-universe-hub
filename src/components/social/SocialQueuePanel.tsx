@@ -80,9 +80,9 @@ export default function SocialQueuePanel() {
         <div className="rounded-lg border border-border p-3"><p className="text-lg font-bold">TikTok manual</p><p className="text-xs text-muted-foreground">arte pronta para baixar</p></div>
       </div>
       <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-2 text-sm">
-        <p className="flex items-center gap-2 font-semibold"><Instagram className="h-4 w-4" />Instagram — aguardando ativação</p>
-        <p className="text-muted-foreground">Esta é a preparação da campanha, não um agendamento ativo. Os dias abaixo contam a partir do início, ainda sem data definida. Nada foi publicado ou enviado ao TikTok por esta fila.</p>
-        <p className="text-muted-foreground">Novos artigos terão prioridade após a confirmação na Hostinger, na etapa de ativação.</p>
+        <p className="flex items-center gap-2 font-semibold"><Instagram className="h-4 w-4" />Instagram — planejamento do acervo</p>
+        <p className="text-muted-foreground">Os dias abaixo são uma previsão relativa ao início, não uma confirmação de envio. Consulte o quadro Automação do Instagram para os estados reais. TikTok permanece manual.</p>
+        <p className="text-muted-foreground">Novos artigos têm prioridade após a confirmação das páginas e artes na Hostinger, com a automação ativa.</p>
       </div>
       <div className="flex flex-col sm:flex-row gap-3">
         <Input aria-label="Buscar na fila" placeholder="Buscar artigo na fila..." value={search} onChange={e => update({ "fila-busca": e.target.value, "fila-pagina": "1" })} />

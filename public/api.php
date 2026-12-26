@@ -1868,6 +1868,204 @@ if ($method === 'POST' && $action === 'generate_social') {
 
 
 
+// ─── Instagram editorial: somente chamadas protegidas; TikTok permanece manual ───
+function socialSlot(DateTimeImmutable $now): ?string {
+    $local = $now->setTimezone(new DateTimeZone('America/Sao_Paulo'));
+    $hour = (int)$local->format('H');
+    return in_array($hour, [12, 19], true) ? $local->format('Y-m-d') . '-' . $hour : null;
+}
+function socialChoose(array $rows, ?string $slot): ?array {
+    // Retomar um contêiner antes de escolher outro artigo para o mesmo horário.
+    foreach ($rows as $row) if ($slot && ($row['slot_key'] ?? null) === $slot) return in_array($row['status'], ['pending', 'processing'], true) ? $row : null;
+    foreach ($rows as $row) if ($row['status'] === 'processing' && !empty($row['is_new'])) return $row;
+    foreach ($rows as $row) if ($row['status'] === 'pending' && !empty($row['is_new'])) return $row;
+    if ($slot) foreach ($rows as $row) if ($row['status'] === 'pending' && empty($row['is_new'])) return $row;
+    return null;
+}
+function socialSchema(PDO $db): void {
+    $db->exec("CREATE TABLE IF NOT EXISTS social_settings (
+        id TINYINT PRIMARY KEY, enabled TINYINT NOT NULL DEFAULT 0, initialized TINYINT NOT NULL DEFAULT 0,
+        api_host VARCHAR(40) NULL, validated_at DATETIME NULL, tested TINYINT NOT NULL DEFAULT 0
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $db->exec("INSERT IGNORE INTO social_settings (id) VALUES (1)");
+    $db->exec("CREATE TABLE IF NOT EXISTS social_posts (
+        slug VARCHAR(190) PRIMARY KEY, title TEXT NOT NULL, caption TEXT NOT NULL, article_date DATE NOT NULL,
+        sort_order INT NOT NULL, artwork VARCHAR(255) NOT NULL, is_new TINYINT NOT NULL DEFAULT 0,
+        status VARCHAR(24) NOT NULL DEFAULT 'pending', container_id VARCHAR(80) NULL, media_id VARCHAR(80) NULL,
+        slot_key VARCHAR(24) NULL UNIQUE, error_code VARCHAR(120) NULL, updated_at DATETIME NOT NULL,
+        published_at DATETIME NULL, INDEX social_order (status, is_new, article_date, sort_order)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+}
+function socialReadyArticle(array $post, string $root): bool {
+    $slug = $post['slug'] ?? '';
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) return false;
+    if (($post['url'] ?? '') !== 'https://viciocode.com/post/' . $slug ||
+        ($post['instagram']['artwork'] ?? '') !== '/assets/social/' . $slug . '-instagram.jpg') return false;
+    $htmlFile = $root . '/post/' . $slug . '.html';
+    $imageFile = $root . $post['instagram']['artwork'];
+    if (!is_file($htmlFile) || !is_file($imageFile)) return false;
+    $html = file_get_contents($htmlFile);
+    if (!preg_match('~<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']https://viciocode\.com/post/' . preg_quote($slug, '~') . '["\']~i', $html)) return false;
+    $info = @getimagesize($imageFile);
+    return $info && $info[0] === 1080 && $info[1] === 1350 && $info[2] === IMAGETYPE_JPEG && filesize($imageFile) <= 5 * 1024 * 1024;
+}
+function socialSync(PDO $db): void {
+    $file = __DIR__ . '/assets/social/queue.json';
+    $manifest = is_file($file) ? json_decode(file_get_contents($file), true) : null;
+    if (!is_array($manifest) || ($manifest['version'] ?? 0) !== 1 || empty($manifest['posts'])) throw new RuntimeException('Fila pública ausente ou inválida; publique as páginas e artes primeiro.');
+    $settings = $db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+    $seen = [];
+    foreach ($manifest['posts'] as $post) {
+        $slug = $post['slug'] ?? '';
+        if (isset($seen[$slug]) || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug) ||
+            !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $post['date'] ?? '') || empty($post['title']) || empty($post['caption']) || strlen($post['caption']) > 8000 || (int)($post['order'] ?? 0) < 1) throw new RuntimeException('Manifesto social inválido.');
+        $seen[$slug] = true;
+    }
+    // Primeira importação é o acervo; imports posteriores são novidades, sem reabrir entregas.
+    $insert = $db->prepare('INSERT IGNORE INTO social_posts (slug,title,caption,article_date,sort_order,artwork,is_new,status,updated_at) VALUES (?,?,?,?,?,?,?,\'pending\',UTC_TIMESTAMP())');
+    $db->beginTransaction();
+    try {
+        foreach ($manifest['posts'] as $post) if (socialReadyArticle($post, __DIR__)) {
+            $insert->execute([$post['slug'], $post['title'], $post['caption'], $post['date'], $post['order'], $post['instagram']['artwork'], (int)$settings['initialized']]);
+        }
+        // Só estabelece o acervo quando todos os arquivos desse primeiro release chegaram.
+        $count = (int)$db->query('SELECT COUNT(*) FROM social_posts')->fetchColumn();
+        if (!$settings['initialized'] && $count >= count($manifest['posts'])) $db->exec('UPDATE social_settings SET initialized=1 WHERE id=1');
+        $db->commit();
+    } catch (Throwable $e) { $db->rollBack(); throw $e; }
+}
+function socialGraph(string $host, string $path, array $params = [], bool $write = false): array {
+    if (!in_array($host, ['graph.facebook.com','graph.instagram.com'], true) || !preg_match('~^[0-9]+(?:/(?:media|media_publish))?$~D', $path)) throw new RuntimeException('Configuração do Instagram inválida.');
+    $token = $GLOBALS['IG_ACCESS_TOKEN'] ?? '';
+    if (!is_string($token) || trim($token) === '' || !function_exists('curl_init')) throw new RuntimeException('Token do Instagram ausente ou cURL indisponível.');
+    $url = 'https://' . $host . '/v24.0/' . $path;
+    if (!$write && $params) $url .= '?' . http_build_query($params);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_CONNECTTIMEOUT=>10, CURLOPT_TIMEOUT=>30,
+        CURLOPT_HTTPHEADER=>['Authorization: Bearer ' . trim($token)], CURLOPT_FOLLOWLOCATION=>false]);
+    if ($write) curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>http_build_query($params)]);
+    $raw = curl_exec($ch); $http = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    // Nunca repassar mensagens da Meta: podem conter URLs, identidade ou credenciais.
+    if ($http < 200 || $http >= 300 || !is_array($data) || isset($data['error'])) throw new RuntimeException('Instagram: HTTP ' . (int)$http . ', código ' . (int)($data['error']['code'] ?? 0) . ', detalhe ' . (int)($data['error']['error_subcode'] ?? 0));
+    return $data;
+}
+function socialValidate(PDO $db): void {
+    $id = (string)($GLOBALS['IG_USER_ID'] ?? '');
+    if (!preg_match('/^[0-9]+$/D', $id)) throw new RuntimeException('IG_USER_ID ausente ou inválido no .env.php.');
+    $error = null;
+    // O painel Meta pode emitir token de login unificado (Facebook) ou Instagram.
+    foreach (['graph.facebook.com','graph.instagram.com'] as $host) {
+        try {
+            $account = socialGraph($host, $id, ['fields'=>'id,username']);
+            if (($account['username'] ?? '') !== 'viciocode') throw new RuntimeException('As credenciais não pertencem à conta @viciocode.');
+            $stmt = $db->prepare('UPDATE social_settings SET api_host=?,validated_at=UTC_TIMESTAMP() WHERE id=1'); $stmt->execute([$host]); return;
+        } catch (RuntimeException $e) { $error = $e; }
+    }
+    throw $error ?? new RuntimeException('Não foi possível validar o Instagram.');
+}
+function socialUpdate(PDO $db, string $slug, string $status, ?string $error = null): void {
+    $stmt = $db->prepare('UPDATE social_posts SET status=?,error_code=?,updated_at=UTC_TIMESTAMP() WHERE slug=?'); $stmt->execute([$status,$error,$slug]);
+}
+function socialDeliver(PDO $db, array $row, string $host): array {
+    $slug = $row['slug'];
+    $post = ['slug'=>$slug, 'url'=>'https://viciocode.com/post/'.$slug, 'instagram'=>['artwork'=>$row['artwork']]];
+    if (!socialReadyArticle($post, __DIR__)) throw new RuntimeException('Artigo ou arte ainda não está disponível em produção.');
+    $id = (string)($GLOBALS['IG_USER_ID'] ?? '');
+    if (!preg_match('/^[0-9]+$/D', $id)) throw new RuntimeException('IG_USER_ID inválido.');
+    $container = $row['container_id'];
+    if (!$container) {
+        // Um crash após criar o contêiner não publica nada: criação pode ser repetida.
+        $data = socialGraph($host, $id . '/media', ['image_url'=>'https://viciocode.com'.$row['artwork'], 'caption'=>$row['caption']], true);
+        $container = $data['id'] ?? null;
+        if (!$container || !preg_match('/^[0-9]+$/D', (string)$container)) throw new RuntimeException('Instagram não confirmou o contêiner.');
+        $stmt=$db->prepare("UPDATE social_posts SET container_id=?,status='processing',error_code=NULL,updated_at=UTC_TIMESTAMP() WHERE slug=?"); $stmt->execute([$container,$slug]);
+    }
+    $state = socialGraph($host, (string)$container, ['fields'=>'status_code']);
+    if (($state['status_code'] ?? '') === 'IN_PROGRESS') return ['status'=>'processing','slug'=>$slug];
+    if (($state['status_code'] ?? '') !== 'FINISHED') { socialUpdate($db,$slug,'review','container_not_ready'); return ['status'=>'review','slug'=>$slug]; }
+    // Antes de chamar media_publish, persistir estado irrepetível: resposta perdida exige revisão, nunca reenviar.
+    socialUpdate($db,$slug,'publishing');
+    try { $data = socialGraph($host,$id.'/media_publish',['creation_id'=>$container],true); }
+    catch (RuntimeException $e) { socialUpdate($db,$slug,'review',$e->getMessage()); throw $e; }
+    $media = $data['id'] ?? null;
+    if (!$media || !preg_match('/^[0-9]+$/D',(string)$media)) { socialUpdate($db,$slug,'review','publish_unconfirmed'); throw new RuntimeException('Publicação sem confirmação; confira o Instagram antes de qualquer ação.'); }
+    $stmt=$db->prepare("UPDATE social_posts SET status='published',media_id=?,published_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP(),error_code=NULL WHERE slug=?"); $stmt->execute([$media,$slug]);
+    if ($row['slot_key'] === 'test') $db->exec('UPDATE social_settings SET tested=1 WHERE id=1');
+    return ['status'=>'published','slug'=>$slug];
+}
+function socialRun(PDO $db, bool $test = false): array {
+    $settings = $db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+    if (!$settings['initialized']) throw new RuntimeException('Aguarde a entrega completa das páginas e artes e sincronize a fila.');
+    if (!$test && !$settings['enabled']) return ['status'=>'paused'];
+    if (!$settings['api_host'] || !$settings['validated_at']) throw new RuntimeException('Valide a conta do Instagram no painel primeiro.');
+    // Crash em media_publish é ambíguo; bloquear a campanha, em vez de duplicar uma postagem.
+    $db->exec("UPDATE social_posts SET status='review',error_code='publish_interrupted' WHERE status='publishing'");
+    $rows = $db->query('SELECT * FROM social_posts ORDER BY article_date,sort_order,slug')->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rows as $row) if ($row['status'] === 'review') throw new RuntimeException('Uma publicação exige conferência no Instagram. A campanha está bloqueada por segurança.');
+    $slot = socialSlot(new DateTimeImmutable('now',new DateTimeZone('UTC')));
+    if ($test) {
+        if ($settings['tested']) throw new RuntimeException('O primeiro teste já foi publicado.');
+        $row = null;
+        foreach ($rows as $candidate) if ($candidate['slot_key'] === 'test') $row=$candidate;
+        if (!$row) $row=$rows[0] ?? null;
+        $slot='test';
+    } else $row = socialChoose($rows,$slot);
+    if (!$row) return ['status'=>'idle'];
+    if (in_array($row['status'],['published','review','publishing'],true)) return ['status'=>$row['status']];
+    // Novidades não consomem um dos dois horários reservados ao acervo.
+    if (!$row['slot_key'] && ($test || empty($row['is_new']))) {
+        $stmt=$db->prepare('UPDATE social_posts SET slot_key=? WHERE slug=?');$stmt->execute([$slot,$row['slug']]);$row['slot_key']=$slot;
+    }
+    return socialDeliver($db,$row,$settings['api_host']);
+}
+if (in_array($action, ['social_status','social_control','social_refresh'], true)) {
+    if ($action === 'social_refresh') { if ($method !== 'POST') { http_response_code(405); exit; } requireCronSecret(); }
+    else { requireAdmin(getPdo()); if (($action==='social_control' && $method!=='POST') || ($action==='social_status' && $method!=='GET')) { http_response_code(405);exit; } }
+    $db=getPdo(); if (!$db) serviceUnavailable('database_unavailable');
+    $lock=@fopen(cacheDir().'/vc_social_execution.lock','c');
+    if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) { http_response_code(409);echo json_encode(['error'=>'Outra tarefa social já está em andamento.']);exit; }
+    try {
+        socialSchema($db);
+        if ($action==='social_status') {
+            $settings=$db->query('SELECT enabled,initialized,validated_at,tested FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+            $posts=$db->query('SELECT slug,status,is_new,slot_key,error_code,published_at,media_id FROM social_posts ORDER BY article_date,sort_order,slug')->fetchAll(PDO::FETCH_ASSOC);
+            echo json_encode(['settings'=>$settings,'posts'=>$posts]);exit;
+        }
+        $body=json_decode(file_get_contents('php://input'),true) ?: [];
+        $op=$action==='social_refresh' ? 'run' : ($body['operation'] ?? '');
+        if (!in_array($op,['sync','validate','test','activate','pause','resolve_published','retry_processing','run'],true) || ($action==='social_control' && $op==='run')) throw new RuntimeException('Ação social inválida.');
+        if (in_array($op,['sync','test','activate','run'],true)) socialSync($db);
+        if ($op==='validate') socialValidate($db);
+        if ($op==='test') { if (($body['confirmation'] ?? '') !== 'PUBLICAR') throw new RuntimeException('Confirme a publicação real do primeiro artigo.'); echo json_encode(socialRun($db,true));exit; }
+        if ($op==='activate') {
+            $s=$db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+            if (!$s['tested'] || !$s['initialized']) throw new RuntimeException('Publique o primeiro teste confirmado antes de ativar.');
+            socialValidate($db);$db->exec('UPDATE social_settings SET enabled=1 WHERE id=1');
+        }
+        if ($op==='pause') $db->exec('UPDATE social_settings SET enabled=0 WHERE id=1');
+        if (in_array($op,['resolve_published','retry_processing'],true)) {
+            $stmt=$db->prepare('SELECT * FROM social_posts WHERE slug=?');$stmt->execute([$body['slug'] ?? '']);$row=$stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$row || $row['status']!=='review') throw new RuntimeException('Artigo não está em revisão.');
+            if ($op==='resolve_published') {
+                $media=(string)($body['media_id'] ?? ''); if (!preg_match('/^[0-9]+$/D',$media)) throw new RuntimeException('Informe o ID real da publicação.');
+                $s=$db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+                $remote=socialGraph($s['api_host'],$media,['fields'=>'id,caption']);
+                if (strpos($remote['caption'] ?? '', 'https://viciocode.com/post/'.$row['slug'])===false) throw new RuntimeException('Publicação não corresponde ao artigo.');
+                $stmt=$db->prepare("UPDATE social_posts SET status='published',media_id=?,error_code=NULL,published_at=UTC_TIMESTAMP() WHERE slug=?");$stmt->execute([$media,$row['slug']]);
+                if ($row['slot_key']==='test') $db->exec('UPDATE social_settings SET tested=1 WHERE id=1');
+            } else {
+                // Apenas erros de processamento, nunca um publish de resultado incerto.
+                if ($row['error_code']!=='container_not_ready') throw new RuntimeException('Não é seguro reenviar: confirme o resultado real no Instagram.');
+                $stmt=$db->prepare("UPDATE social_posts SET status='pending',container_id=NULL,error_code=NULL WHERE slug=?");$stmt->execute([$row['slug']]);
+            }
+        }
+        echo json_encode($op==='run' ? socialRun($db) : ['status'=>'ok','operation'=>$op]);
+    } catch (RuntimeException $e) { http_response_code(422);echo json_encode(['error'=>$e->getMessage()]); }
+    exit;
+}
+// ─── Fim do Instagram editorial ───
+
 // Diagnóstico público mínimo: nenhuma configuração ou tabela é exposta.
 if ($method === 'GET' && $action === 'health') {
     $connected = getPdo() !== null;

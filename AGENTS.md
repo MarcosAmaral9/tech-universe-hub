@@ -23,3 +23,4 @@
 
 - Let GitHub schedule the protected Hostinger refresh and a public daily health check, and embed only validated public history at release time with cached fallback, because visitors must never initiate recovery or wait for providers.
 - Derive the social campaign manifest from literal post metadata and exact imported covers; share queue/artwork helpers between the panel and Sharp release generator, keeping planning separate from future MySQL delivery states to prevent fabricated publication status.
+- Persist Instagram delivery and campaign activation in Hostinger MySQL, require admin or cron authentication, and block ambiguous publish results instead of retrying; an opt-in real test gates automation to prevent duplicates and accidental posts.

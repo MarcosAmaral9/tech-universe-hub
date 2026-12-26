@@ -1,0 +1,30 @@
+name: Publica artigos no Instagram
+on:
+  schedule:
+    # Brasília: acervo às 12h/19h; demais rodadas retomam processamento e novidades.
+    - cron: '*/15 * * * *'
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: ['Deploy to Hostinger']
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: social-instagram
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Executa fila protegida na Hostinger
+        env:
+          HOSTINGER_CRON_SECRET: ${{ secrets.HOSTINGER_CRON_SECRET }}
+        run: node scripts/refresh-social.mjs

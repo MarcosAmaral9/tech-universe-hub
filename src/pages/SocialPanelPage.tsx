@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import SocialHistoryPanel from "@/components/social/SocialHistoryPanel";
 import SocialQueuePanel from "@/components/social/SocialQueuePanel";
+import InstagramAutomationPanel from "@/components/social/InstagramAutomationPanel";
 import { saveToHistory } from "@/components/social/socialHistoryUtils";
 
 const COUNTER_KEY = "viciocode_social_gen_count";
@@ -214,6 +215,7 @@ const SocialPanelPage = () => {
       )}
 
       {/* ── Seleção de artigo ── */}
+      <InstagramAutomationPanel />
       <SocialQueuePanel />
       <Card className="border-primary/20">
         <CardHeader className="pb-3">
