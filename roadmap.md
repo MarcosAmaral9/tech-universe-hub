@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Fila social — Instagram primeiro, TikTok manual
-- [ ] Preparar fila cronológica e planejamento de dois artigos antigos por dia às 12h/19h de Brasília.
-- [ ] Criar artes 4:5 e 9:16 com as capas reais, manifesto e preparação automática na entrega das páginas.
-- [ ] Exibir fila pesquisável no Painel Social com prévia, downloads e legenda sem consumir IA.
-- [ ] Validar ordem, horários, dimensões, downloads e painel na prévia.
+- [x] Preparar fila cronológica de 255 artigos e planejamento de dois antigos por dia às 12h/19h de Brasília (128 dias).
+- [x] Criar artes 4:5 e 9:16 com as capas reais, manifesto e preparação automática na entrega das páginas; 510 artes geradas e validadas localmente.
+- [x] Exibir fila pesquisável no Painel Social com prévia, downloads e legenda sem consumir IA.
+- [x] Validar ordem, horários, dimensões, downloads, paginação, pesquisa, recarga e celular na prévia; seis testes passaram. Publicação na Hostinger não foi conferida nesta etapa.
 - [ ] Ativar publicações no Instagram, estados no MySQL e prioridade de novidades após confirmar produção (depende da próxima etapa da API e credenciais privadas na Hostinger).
 - TikTok permanece manual; não depende da aprovação do app nesta etapa.
 
