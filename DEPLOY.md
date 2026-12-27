@@ -6,7 +6,22 @@
 - Para conferir separadamente: `npm run social:prepare`. Em testes, `STATIC_OUTPUT_DIR=/tmp/social-check` muda a pasta de saída; `SOCIAL_ARTWORK_LIMIT=1` limita somente as artes, não a fila completa.
 - A fila é cronológica, sem duplicar slugs, com desempate por ID e dois horários relativos ao início da campanha (12h e 19h de Brasília). Não define uma data de início nem registra entregas fictícias.
 - O Painel Social mostra todos os artigos com pesquisa, filtro, paginação, prévia, download JPEG e legenda base factual derivada do título/resumo. Preparar essas artes não chama Gemini.
-- Automação permanece desligada. A próxima etapa precisa de estado persistente no MySQL da Hostinger, ações protegidas em `api.php`, validação das credenciais privadas do Instagram, trava contra duplicação e confirmação de novos artigos em produção antes de priorizá-los. TikTok continua manual e não bloqueia o Instagram.
+- Automação começa desligada e é controlada pelo MySQL, independentemente do manifesto público. TikTok continua manual e não bloqueia o Instagram.
+
+## Ativação do Instagram — release 2026-12-26.1
+
+1. Aguarde o envio automático das páginas/artes terminar. Faça uma cópia privada do `api.php` atual fora de `public_html` e envie **`public/api.php` para `/public_html/api.php`**. O FTP automático preserva esse arquivo; não substitua `.env.php`, caches ou avatares.
+2. Abra `https://viciocode.com/api.php?action=health`: deve mostrar `status: ok` e versão `2026-12-26.1`. Mantenha `$IG_ACCESS_TOKEN`, `$IG_USER_ID` e `$CRON_SECRET` somente no `.env.php` privado da Hostinger. Não precisa colocar token Meta no GitHub.
+3. Entre como administrador em `/painel-social`. Em **Automação do Instagram**, clique **Sincronizar fila** e **Validar conta Instagram**. O primeiro sincronismo considera todo o manifesto entregue como acervo; artigos adicionados depois, com HTML canônico e JPEG 1080×1350 já presentes, viram novidades.
+4. Clique **Publicar primeiro teste** e confirme: publica de verdade o primeiro artigo, AC Rogue, em @viciocode. Se a arte estiver em processamento, retome o mesmo botão depois; não cria outra publicação. Validação de identidade não garante permissão de publicar: esse teste verifica o token e `instagram_content_publish` (login unificado/Facebook) ou `instagram_business_content_publish` (login Instagram).
+5. Só após confirmação do teste, clique **Ativar automação**. O artigo do teste é marcado publicado e não repete na campanha. **Pausar automação** impede novas chamadas automáticas; nada é enviado ao TikTok.
+6. O workflow **Publica artigos no Instagram** usa o `HOSTINGER_CRON_SECRET` existente. Executa a cada 15 minutos para retomar contêineres e atender novidades, e após sucesso do **Deploy to Hostinger** em `main`. O servidor reserva o acervo apenas nas horas 12h/19h de Brasília, com um artigo por horário e máximo de dois antigos por dia. GitHub pode atrasar/omitir disparos; não garante minuto exato nem repõe horários perdidos. Novidades não consomem esses dois horários.
+
+Endpoints privados: `GET social_status` (administrador), `POST social_control` (administrador), `POST social_refresh` (X-Cron-Secret). Tabelas `social_settings` e `social_posts` são preparadas após autenticação. A prévia não consulta nem publica no Instagram.
+
+Uma trava cobre toda tarefa social; slug e horário são únicos. Antes de `media_publish`, o estado é persistido como `publishing`. Falha, resposta perdida ou interrupção exige revisão no painel e bloqueia a campanha, sem reenvio automático. Para confirmar entrega, informe o ID da publicação existente: a legenda obtida na Meta deve conter o endereço do artigo. Só erros anteriores à publicação (`container_not_ready`) permitem repreparar a arte. Tokens expirados devem ser renovados no painel Meta e atualizados no `.env.php`; esta etapa não implementa renovação automática.
+
+Se for necessário rollback, pause a campanha e restaure o backup privado do PHP; mantenha as tabelas e estados de entrega para não repetir posts.
 
 Pipeline automatizado que garante que **TODOS** os arquivos de `dist/`
 (incluindo `dist/post/*.html` e `dist/sitemap.xml`) cheguem juntos no

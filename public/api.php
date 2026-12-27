@@ -1875,10 +1875,10 @@ function socialSlot(DateTimeImmutable $now): ?string {
     return in_array($hour, [12, 19], true) ? $local->format('Y-m-d') . '-' . $hour : null;
 }
 function socialChoose(array $rows, ?string $slot): ?array {
-    // Retomar um contêiner antes de escolher outro artigo para o mesmo horário.
-    foreach ($rows as $row) if ($slot && ($row['slot_key'] ?? null) === $slot) return in_array($row['status'], ['pending', 'processing'], true) ? $row : null;
-    foreach ($rows as $row) if ($row['status'] === 'processing' && !empty($row['is_new'])) return $row;
+    // Retomar contêineres; novidades não consomem o horário reservado ao acervo.
+    foreach ($rows as $row) if ($row['status'] === 'processing') return $row;
     foreach ($rows as $row) if ($row['status'] === 'pending' && !empty($row['is_new'])) return $row;
+    foreach ($rows as $row) if ($slot && ($row['slot_key'] ?? null) === $slot) return $row['status'] === 'pending' ? $row : null;
     if ($slot) foreach ($rows as $row) if ($row['status'] === 'pending' && empty($row['is_new'])) return $row;
     return null;
 }
@@ -1918,7 +1918,7 @@ function socialSync(PDO $db): void {
     foreach ($manifest['posts'] as $post) {
         $slug = $post['slug'] ?? '';
         if (isset($seen[$slug]) || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug) ||
-            !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $post['date'] ?? '') || empty($post['title']) || empty($post['caption']) || strlen($post['caption']) > 8000 || (int)($post['order'] ?? 0) < 1) throw new RuntimeException('Manifesto social inválido.');
+            !preg_match('/^\d{4}-\d{2}-\d{2}$/D', $post['date'] ?? '') || empty($post['title']) || empty($post['caption']) || preg_match_all('/./us', $post['caption']) > 2200 || (int)($post['order'] ?? 0) < 1) throw new RuntimeException('Manifesto social inválido.');
         $seen[$slug] = true;
     }
     // Primeira importação é o acervo; imports posteriores são novidades, sem reabrir entregas.
@@ -2013,6 +2013,15 @@ function socialRun(PDO $db, bool $test = false): array {
     } else $row = socialChoose($rows,$slot);
     if (!$row) return ['status'=>'idle'];
     if (in_array($row['status'],['published','review','publishing'],true)) return ['status'=>$row['status']];
+    if (!$test && empty($row['is_new'])) {
+        $today=(new DateTimeImmutable('now',new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d');
+        $deliveredToday=0;
+        foreach ($rows as $sent) if ($sent['status']==='published' && empty($sent['is_new']) && $sent['slot_key']!=='test' && $sent['published_at']) {
+            $date=(new DateTimeImmutable($sent['published_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('Y-m-d');
+            if ($date===$today) $deliveredToday++;
+        }
+        if ($deliveredToday>=2) return ['status'=>'idle'];
+    }
     // Novidades não consomem um dos dois horários reservados ao acervo.
     if (!$row['slot_key'] && ($test || empty($row['is_new']))) {
         $stmt=$db->prepare('UPDATE social_posts SET slot_key=? WHERE slug=?');$stmt->execute([$slot,$row['slug']]);$row['slot_key']=$slot;
@@ -2021,7 +2030,10 @@ function socialRun(PDO $db, bool $test = false): array {
 }
 if (in_array($action, ['social_status','social_control','social_refresh'], true)) {
     if ($action === 'social_refresh') { if ($method !== 'POST') { http_response_code(405); exit; } requireCronSecret(); }
-    else { requireAdmin(getPdo()); if (($action==='social_control' && $method!=='POST') || ($action==='social_status' && $method!=='GET')) { http_response_code(405);exit; } }
+    else {
+        if ($action==='social_control' && $requestOrigin!=='' && !in_array($requestOrigin,$allowedOrigins,true)) { http_response_code(403);echo json_encode(['error'=>'Origem não autorizada.']);exit; }
+        requireAdmin(getPdo()); if (($action==='social_control' && $method!=='POST') || ($action==='social_status' && $method!=='GET')) { http_response_code(405);exit; }
+    }
     $db=getPdo(); if (!$db) serviceUnavailable('database_unavailable');
     $lock=@fopen(cacheDir().'/vc_social_execution.lock','c');
     if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) { http_response_code(409);echo json_encode(['error'=>'Outra tarefa social já está em andamento.']);exit; }
@@ -2061,7 +2073,8 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
             }
         }
         echo json_encode($op==='run' ? socialRun($db) : ['status'=>'ok','operation'=>$op]);
-    } catch (RuntimeException $e) { http_response_code(422);echo json_encode(['error'=>$e->getMessage()]); }
+    } catch (PDOException $e) { serviceUnavailable('social_database', $e); }
+    catch (RuntimeException $e) { http_response_code(422);echo json_encode(['error'=>$e->getMessage()]); }
     exit;
 }
 // ─── Fim do Instagram editorial ───
@@ -2070,7 +2083,7 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
 if ($method === 'GET' && $action === 'health') {
     $connected = getPdo() !== null;
     http_response_code($connected ? 200 : 503);
-    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-12-21.1']);
+    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-12-26.1']);
     exit;
 }
 

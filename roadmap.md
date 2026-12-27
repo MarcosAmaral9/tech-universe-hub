@@ -5,7 +5,10 @@
 - [x] Criar artes 4:5 e 9:16 com as capas reais, manifesto e preparação automática na entrega das páginas; 510 artes geradas e validadas localmente.
 - [x] Exibir fila pesquisável no Painel Social com prévia, downloads e legenda sem consumir IA.
 - [x] Validar ordem, horários, dimensões, downloads, paginação, pesquisa, recarga e celular na prévia; seis testes passaram. Publicação na Hostinger não foi conferida nesta etapa.
-- [ ] Ativar publicações no Instagram, estados no MySQL e prioridade de novidades após confirmar produção (depende da próxima etapa da API e credenciais privadas na Hostinger).
+- [x] Preparar API privada do Instagram, estados no MySQL, confirmação de produção e bloqueio de resultados incertos.
+- [x] Preparar controle real no Painel Social e workflow GitHub para acervo às 12h/19h e novidades após entrega.
+- [x] Validar 12 testes (incluindo regras PHP isoladas), sintaxe PHP e painel no navegador com respostas simuladas, sem enviar ao Instagram.
+- [ ] Enviar novo api.php à Hostinger e validar conta, primeiro teste real e ativação (depende do upload e da confirmação de Marcos no painel).
 - TikTok permanece manual; não depende da aprovação do app nesta etapa.
 
 ## Envio automático para Hostinger
