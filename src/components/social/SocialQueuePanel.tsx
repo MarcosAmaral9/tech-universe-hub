@@ -51,6 +51,24 @@ export default function SocialQueuePanel() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const page = Math.min(totalPages, Math.max(1, Math.floor(Number(params.get("fila-pagina"))) || 1));
   const selected = ordered.find(p => p.slug === params.get("fila-artigo")) || ordered[0];
+  const reelBatch = useQuery<{ slugs: string[] }>({ queryKey: ["social-reel-batch"], queryFn: async () => {
+    const response = await fetch("/assets/social/reels/batch.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("O lote de vídeos ainda não foi entregue na Hostinger.");
+    const batch = await response.json();
+    if (!Array.isArray(batch.slugs)) throw new Error("Lote de vídeos inválido.");
+    return batch;
+  }, retry: false, staleTime: 60_000 });
+  const reelAvailable = !!reelBatch.data?.slugs.includes(selected.slug);
+  const reelUrl = `/assets/social/reels/${selected.slug}.mp4`;
+  const downloadReel = async () => {
+    try {
+      const response = await fetch(reelUrl);
+      if (!response.ok) throw new Error("Não foi possível baixar o vídeo. Aguarde a entrega do lote.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a"); link.href = url; link.download = `${selected.slug}.mp4`; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    } catch (error) { toast({ title: error instanceof Error ? error.message : "Falha ao baixar vídeo", variant: "destructive" }); }
+  };
   const artwork = useQuery({ queryKey: ["social-artwork", selected?.slug, platform, selected?.image, selected?.title], queryFn: () => makeArtwork(selected, platform), enabled: !!selected, staleTime: Infinity, gcTime: 5 * 60 * 1000, retry: false });
   const update = (values: Record<string, string>) => setParams(previous => {
     const next = new URLSearchParams(previous);
@@ -77,7 +95,7 @@ export default function SocialQueuePanel() {
         <div className="rounded-lg border border-border p-3"><p className="text-xl font-bold text-primary">{ordered.length}</p><p className="text-xs text-muted-foreground">artigos na fila</p></div>
         <div className="rounded-lg border border-border p-3"><p className="text-xl font-bold">{Math.ceil(ordered.length / 2)} dias</p><p className="text-xs text-muted-foreground">a dois antigos por dia</p></div>
         <div className="rounded-lg border border-border p-3"><p className="text-lg font-bold">12:00 · 19:00</p><p className="text-xs text-muted-foreground">horário de Brasília</p></div>
-        <div className="rounded-lg border border-border p-3"><p className="text-lg font-bold">TikTok manual</p><p className="text-xs text-muted-foreground">arte pronta para baixar</p></div>
+        <div className="rounded-lg border border-border p-3"><p className="text-lg font-bold">TikTok manual</p><p className="text-xs text-muted-foreground">vídeo e legenda para baixar</p></div>
       </div>
       <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-2 text-sm">
         <p className="flex items-center gap-2 font-semibold"><Instagram className="h-4 w-4" />Instagram — planejamento do acervo</p>
@@ -112,7 +130,13 @@ export default function SocialQueuePanel() {
           </div>
         </div>
         <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-4">
-          <h3 className="font-semibold">Prévia da arte</h3>
+          <h3 className="font-semibold">Reel para Instagram e TikTok</h3>
+          {reelBatch.isPending ? <p role="status">Consultando lote de vídeos...</p> : reelBatch.isError ? <p className="text-sm text-muted-foreground">{reelBatch.error.message} Na prévia, os arquivos publicados não ficam disponíveis automaticamente.</p> : reelAvailable ? <>
+            <video key={selected.slug} controls preload="metadata" playsInline src={reelUrl} aria-label={`Reel: ${selected.title}`} className="max-h-[520px] w-full rounded-lg" />
+            <p className="text-sm text-muted-foreground">1080 × 1920 · oito segundos · mesma trilha embutida para as duas redes. Não acrescente música no TikTok se quiser manter o áudio igual.</p>
+            <Button onClick={downloadReel}><Download className="h-4 w-4 mr-2" />Baixar vídeo MP4</Button>
+          </> : <p className="text-sm text-muted-foreground">Este artigo não está no lote atual. Preparamos os próximos 20 pendentes e os novos após cada envio, com reposição diária.</p>}
+          <h3 className="font-semibold">Arte de apoio</h3>
           <Select value={platform} onValueChange={value => update({ "fila-formato": value })}>
             <SelectTrigger aria-label="Formato da arte"><SelectValue /></SelectTrigger>
             <SelectContent><SelectItem value="instagram">Instagram · 1080 × 1350 (4:5)</SelectItem><SelectItem value="tiktok">TikTok manual · 1080 × 1920 (9:16)</SelectItem></SelectContent>

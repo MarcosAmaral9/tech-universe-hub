@@ -209,3 +209,17 @@ A publicação consulta somente `history_snapshot` público e incorpora a cópia
 
 ### Verificação e reversão
 `bun run test -- --maxWorkers=2 src/test/marketRecovery.test.ts src/test/historySnapshot.test.ts src/test/serviceRecovery.test.tsx` e `php scripts/test-api-recovery.php`. Testes não alteram MySQL real nem consultam provedores. Em falha após upload, restaure o backup privado de `api.php` e páginas da revisão correspondente, sem apagar históricos ou segredos.
+
+## Reels com trilha embutida — release 2026-12-30.1
+
+1. Mantenha a campanha pausada. O teste anterior de AC Rogue em imagem continua registrado: não será reenviado. A nova API também bloqueia automaticamente as rodadas até confirmar um teste próprio de Reel.
+2. Faça backup privado e envie `public/api.php` para `/public_html/api.php`, sem substituir `.env.php`. Confira `health`: `ok`, versão `2026-12-30.1`.
+3. Execute **Deploy to Hostinger** no GitHub. Ele consulta `POST social_batch` com `HOSTINGER_CRON_SECRET` (só retorna slug/estado), gera os próximos 20 pendentes do acervo e todos os novos do registro. Qualquer erro nessa consulta aborta a preparação: não presume artigos publicados. FFmpeg valida MP4 H.264, AAC 48kHz, 1080×1920, oito segundos e até 64 MB. JSON com SHA-256 acompanha cada vídeo; a API não publica um arquivo incompleto.
+4. Abra o Painel Social da Hostinger: **Sincronizar fila → Validar conta Instagram → Publicar teste de Reel**. O próximo pendente será publicado de verdade; retomadas usam o mesmo contêiner. Confira a música, a legenda e a capa no Instagram. Só depois clique **Ativar automação**.
+5. O mesmo MP4 com som e a mesma legenda ficam na fila para download e uso manual no TikTok. Não selecione música adicional no TikTok para manter o áudio igual.
+
+A trilha instrumental é sintetizada por `scripts/lib-social-reels.mjs`, sem samples, músicas, gravações ou serviços de terceiros. A origem acompanha os arquivos; não depende da Audio API nem de permissão de reutilização do catálogo da Meta. Não é possível garantir ausência de reivindicações automáticas das plataformas. As capas mantêm os direitos existentes dos artigos.
+
+O envio diário às 09:17 UTC (06:17 de Brasília) repõe os próximos 20; envios após alterações também preparam novidades. O agendamento do Instagram continua a cada 15 minutos, com acervo às 12h/19h de Brasília e prioridade para novidades. GitHub pode atrasar ou omitir rodadas. Os vídeos ficam preservados na Hostinger, sem exclusão automática; acompanhe espaço da hospedagem. Se ocorrer revisão ou resposta incerta, pause e confira; não recrie publicação.
+
+Preparação local: `npm run social:reels`, depois de preparar a fila. Para testes isolados, `SOCIAL_BATCH_FILE` aponta para um JSON de estados de teste; produção usa apenas o endpoint protegido. Antes do upload da nova API, o envio normal das páginas continua, com aviso e sem geração de Reels.

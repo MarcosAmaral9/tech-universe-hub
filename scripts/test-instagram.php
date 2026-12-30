@@ -8,6 +8,7 @@ $graphStart=strpos($functions,'function socialGraph(');$graphEnd=strpos($functio
 $functions=substr($functions,0,$graphStart).'
 function socialGraph(string $host,string $path,array $params=[],bool $write=false): array {
     $GLOBALS["calls"][]=$path;
+    $GLOBALS["graph_params"][]=$params;
     if (str_ends_with($path,"/media_publish")) {
         if (!empty($GLOBALS["lose_publish"])) throw new RuntimeException("Instagram: HTTP 0, código 0, detalhe 0");
         return ["id"=>"987"];
@@ -26,8 +27,8 @@ function check($value,string $name): void { if (!$value) throw new RuntimeExcept
 function dbFixture(): PDO {
     $db=new PDO('sqlite::memory:');$db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     $db->sqliteCreateFunction('UTC_TIMESTAMP',fn()=>gmdate('Y-m-d H:i:s'));
-    $db->exec('CREATE TABLE social_settings (id INTEGER PRIMARY KEY,enabled INT,initialized INT,api_host TEXT,validated_at TEXT,tested INT)');
-    $db->exec("INSERT INTO social_settings VALUES (1,0,0,NULL,NULL,0)");
+    $db->exec('CREATE TABLE social_settings (id INTEGER PRIMARY KEY,enabled INT,initialized INT,api_host TEXT,validated_at TEXT,tested INT,reel_tested INT)');
+    $db->exec("INSERT INTO social_settings VALUES (1,0,0,NULL,NULL,0,0)");
     $db->exec('CREATE TABLE social_posts (slug TEXT PRIMARY KEY,title TEXT,caption TEXT,article_date TEXT,sort_order INT,artwork TEXT,is_new INT,status TEXT,container_id TEXT,media_id TEXT,slot_key TEXT UNIQUE,error_code TEXT,updated_at TEXT,published_at TEXT)');
     return $db;
 }
@@ -58,11 +59,24 @@ file_put_contents($root.'/post/terceiro.html',str_replace('/primeiro','/terceiro
 socialSync($db);
 check((int)$db->query("SELECT is_new FROM social_posts WHERE slug='terceiro'")->fetchColumn()===1,'artigo posterior confirmado vira novidade');
 check(socialRun($db)['status']==='paused','não publica antes da ativação');
+foreach (['primeiro','segundo','terceiro'] as $slug) {
+    copy($root.'/assets/social/primeiro-tiktok.jpg', $root.'/assets/social/'.$slug.'-tiktok.jpg');
+    $file=$root.'/assets/social/reels/'.$slug.'.mp4';
+    file_put_contents($file, str_repeat('test-fixture', 10));
+    file_put_contents($file.'.json', json_encode(['slug'=>$slug,'width'=>1080,'height'=>1920,'seconds'=>8,'videoCodec'=>'h264','audioCodec'=>'aac','audio'=>'viciocode-original-v1','bytes'=>filesize($file),'sha256'=>hash_file('sha256',$file)]));
+}
+check(socialReadyReel('primeiro',$root),'Reel valida dimensões duração áudio e hash');
+file_put_contents($root.'/assets/social/reels/primeiro.mp4', 'truncated');
+check(!socialReadyReel('primeiro',$root),'Reel rejeita arquivo incompleto');
+file_put_contents($root.'/assets/social/reels/primeiro.mp4',str_repeat('test-fixture',10));
+clearstatcache();
 $GLOBALS['IG_USER_ID']='123';$GLOBALS['calls']=[];socialValidate($db);
 $GLOBALS['container_status']='IN_PROGRESS';$test=socialRun($db,true);
 check($test['status']==='processing','teste aguarda processamento');
 $GLOBALS['container_status']='FINISHED';$test=socialRun($db,true);
 check($test['status']==='published','teste confirmado registra publicação');
+check((int)$db->query('SELECT reel_tested FROM social_settings')->fetchColumn()===1,'teste de Reel libera automação');
+check(count(array_filter($GLOBALS['graph_params'],fn($p)=>($p['media_type'] ?? '')==='REELS' && isset($p['video_url']) && !isset($p['image_url']) && !isset($p['audio_configuration'])))===1,'publica Reel com trilha do próprio MP4');
 check((int)$db->query('SELECT tested FROM social_settings')->fetchColumn()===1,'teste real libera ativação');
 check(count(array_filter($GLOBALS['calls'],fn($p)=>$p==='123/media'))===1,'retomada não recria contêiner');
 try {socialRun($db,true);check(false,'teste não repete');} catch(RuntimeException $e){check(str_contains($e->getMessage(),'já foi publicado'),'teste não repete');}

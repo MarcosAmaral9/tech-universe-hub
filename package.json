@@ -9,6 +9,7 @@
     "standardize:editorial": "node scripts/standardize-editorial.mjs",
     "build": "vite build && node scripts/generate-og-images.mjs && node scripts/prepare-social-queue.mjs && node scripts/generate-post-html.mjs && node scripts/generate-page-html.mjs && node scripts/verify-build-output.mjs && node scripts/verify-sitemap-urls.mjs && node scripts/validate-social-cards.mjs",
     "social:prepare": "node scripts/prepare-social-queue.mjs",
+    "social:reels": "node scripts/prepare-social-reels.mjs",
     "build:dev": "vite build --mode development",
     "deploy:zip": "node scripts/zip-dist.mjs",
     "seo:index-report": "node scripts/gsc-index-report.mjs",

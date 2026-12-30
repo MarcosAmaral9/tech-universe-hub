@@ -1888,6 +1888,7 @@ function socialSchema(PDO $db): void {
         api_host VARCHAR(40) NULL, validated_at DATETIME NULL, tested TINYINT NOT NULL DEFAULT 0
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $db->exec("INSERT IGNORE INTO social_settings (id) VALUES (1)");
+    if (!$db->query("SHOW COLUMNS FROM social_settings LIKE 'reel_tested'")->fetch()) $db->exec("ALTER TABLE social_settings ADD COLUMN reel_tested TINYINT NOT NULL DEFAULT 0");
     $db->exec("CREATE TABLE IF NOT EXISTS social_posts (
         slug VARCHAR(190) PRIMARY KEY, title TEXT NOT NULL, caption TEXT NOT NULL, article_date DATE NOT NULL,
         sort_order INT NOT NULL, artwork VARCHAR(255) NOT NULL, is_new TINYINT NOT NULL DEFAULT 0,
@@ -1908,6 +1909,19 @@ function socialReadyArticle(array $post, string $root): bool {
     if (!preg_match('~<link\b[^>]*rel=["\']canonical["\'][^>]*href=["\']https://viciocode\.com/post/' . preg_quote($slug, '~') . '["\']~i', $html)) return false;
     $info = @getimagesize($imageFile);
     return $info && $info[0] === 1080 && $info[1] === 1350 && $info[2] === IMAGETYPE_JPEG && filesize($imageFile) <= 5 * 1024 * 1024;
+}
+function socialReadyReel(string $slug, string $root): bool {
+    if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/D', $slug)) return false;
+    $file = $root . '/assets/social/reels/' . $slug . '.mp4';
+    $metaFile = $file . '.json';
+    if (!is_file($file) || !is_file($metaFile)) return false;
+    $meta = json_decode(file_get_contents($metaFile), true);
+    $cover = @getimagesize($root . '/assets/social/' . $slug . '-tiktok.jpg');
+    if (!$cover || $cover[0] !== 1080 || $cover[1] !== 1920 || $cover[2] !== IMAGETYPE_JPEG) return false;
+    return is_array($meta) && ($meta['slug'] ?? '') === $slug && ($meta['width'] ?? 0) === 1080 && ($meta['height'] ?? 0) === 1920
+        && ($meta['seconds'] ?? 0) === 8 && ($meta['videoCodec'] ?? '') === 'h264' && ($meta['audioCodec'] ?? '') === 'aac'
+        && ($meta['audio'] ?? '') === 'viciocode-original-v1' && filesize($file) > 16 && filesize($file) <= 64 * 1024 * 1024
+        && ($meta['bytes'] ?? 0) === filesize($file) && hash_equals(hash_file('sha256', $file), (string)($meta['sha256'] ?? ''));
 }
 function socialSync(PDO $db): void {
     $file = __DIR__ . '/assets/social/queue.json';
@@ -1971,12 +1985,13 @@ function socialDeliver(PDO $db, array $row, string $host): array {
     $slug = $row['slug'];
     $post = ['slug'=>$slug, 'url'=>'https://viciocode.com/post/'.$slug, 'instagram'=>['artwork'=>$row['artwork']]];
     if (!socialReadyArticle($post, __DIR__)) throw new RuntimeException('Artigo ou arte ainda não está disponível em produção.');
+    if (!$row['container_id'] && !socialReadyReel($slug, __DIR__)) throw new RuntimeException('Vídeo de oito segundos com trilha ainda não está disponível ou validado. Aguarde a entrega do lote.');
     $id = (string)($GLOBALS['IG_USER_ID'] ?? '');
     if (!preg_match('/^[0-9]+$/D', $id)) throw new RuntimeException('IG_USER_ID inválido.');
     $container = $row['container_id'];
     if (!$container) {
         // Um crash após criar o contêiner não publica nada: criação pode ser repetida.
-        $data = socialGraph($host, $id . '/media', ['image_url'=>'https://viciocode.com'.$row['artwork'], 'caption'=>$row['caption']], true);
+        $data = socialGraph($host, $id . '/media', ['media_type'=>'REELS', 'video_url'=>'https://viciocode.com/assets/social/reels/'.$slug.'.mp4', 'cover_url'=>'https://viciocode.com/assets/social/'.$slug.'-tiktok.jpg', 'share_to_feed'=>'true', 'caption'=>$row['caption']], true);
         $container = $data['id'] ?? null;
         if (!$container || !preg_match('/^[0-9]+$/D', (string)$container)) throw new RuntimeException('Instagram não confirmou o contêiner.');
         $stmt=$db->prepare("UPDATE social_posts SET container_id=?,status='processing',error_code=NULL,updated_at=UTC_TIMESTAMP() WHERE slug=?"); $stmt->execute([$container,$slug]);
@@ -1992,12 +2007,13 @@ function socialDeliver(PDO $db, array $row, string $host): array {
     if (!$media || !preg_match('/^[0-9]+$/D',(string)$media)) { socialUpdate($db,$slug,'review','publish_unconfirmed'); throw new RuntimeException('Publicação sem confirmação; confira o Instagram antes de qualquer ação.'); }
     $stmt=$db->prepare("UPDATE social_posts SET status='published',media_id=?,published_at=UTC_TIMESTAMP(),updated_at=UTC_TIMESTAMP(),error_code=NULL WHERE slug=?"); $stmt->execute([$media,$slug]);
     if ($row['slot_key'] === 'test') $db->exec('UPDATE social_settings SET tested=1 WHERE id=1');
+    if ($row['slot_key'] === 'reel-test') $db->exec('UPDATE social_settings SET tested=1,reel_tested=1 WHERE id=1');
     return ['status'=>'published','slug'=>$slug];
 }
 function socialRun(PDO $db, bool $test = false): array {
     $settings = $db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
     if (!$settings['initialized']) throw new RuntimeException('Aguarde a entrega completa das páginas e artes e sincronize a fila.');
-    if (!$test && !$settings['enabled']) return ['status'=>'paused'];
+    if (!$test && (!$settings['enabled'] || empty($settings['reel_tested']))) return ['status'=>'paused'];
     if (!$settings['api_host'] || !$settings['validated_at']) throw new RuntimeException('Valide a conta do Instagram no painel primeiro.');
     // Crash em media_publish é ambíguo; bloquear a campanha, em vez de duplicar uma postagem.
     $db->exec("UPDATE social_posts SET status='review',error_code='publish_interrupted' WHERE status='publishing'");
@@ -2005,18 +2021,18 @@ function socialRun(PDO $db, bool $test = false): array {
     foreach ($rows as $row) if ($row['status'] === 'review') throw new RuntimeException('Uma publicação exige conferência no Instagram. A campanha está bloqueada por segurança.');
     $slot = socialSlot(new DateTimeImmutable('now',new DateTimeZone('UTC')));
     if ($test) {
-        if ($settings['tested']) throw new RuntimeException('O primeiro teste já foi publicado.');
+        if (!empty($settings['reel_tested'])) throw new RuntimeException('O teste de Reel já foi publicado.');
         $row = null;
-        foreach ($rows as $candidate) if ($candidate['slot_key'] === 'test') $row=$candidate;
-        if (!$row) $row=$rows[0] ?? null;
-        $slot='test';
+        foreach ($rows as $candidate) if ($candidate['slot_key'] === 'reel-test') $row=$candidate;
+        if (!$row) foreach ($rows as $candidate) if ($candidate['status'] === 'pending') { $row=$candidate; break; }
+        $slot='reel-test';
     } else $row = socialChoose($rows,$slot);
     if (!$row) return ['status'=>'idle'];
     if (in_array($row['status'],['published','review','publishing'],true)) return ['status'=>$row['status']];
     if (!$test && empty($row['is_new'])) {
         $today=(new DateTimeImmutable('now',new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d');
         $deliveredToday=0;
-        foreach ($rows as $sent) if ($sent['status']==='published' && empty($sent['is_new']) && $sent['slot_key']!=='test' && $sent['published_at']) {
+        foreach ($rows as $sent) if ($sent['status']==='published' && empty($sent['is_new']) && $sent['slot_key']!=='test' && $sent['slot_key']!=='reel-test' && $sent['published_at']) {
             $date=(new DateTimeImmutable($sent['published_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('America/Sao_Paulo'))->format('Y-m-d');
             if ($date===$today) $deliveredToday++;
         }
@@ -2028,8 +2044,8 @@ function socialRun(PDO $db, bool $test = false): array {
     }
     return socialDeliver($db,$row,$settings['api_host']);
 }
-if (in_array($action, ['social_status','social_control','social_refresh'], true)) {
-    if ($action === 'social_refresh') { if ($method !== 'POST') { http_response_code(405); exit; } requireCronSecret(); }
+if (in_array($action, ['social_status','social_control','social_refresh','social_batch'], true)) {
+    if (in_array($action, ['social_refresh','social_batch'], true)) { if ($method !== 'POST') { http_response_code(405); exit; } requireCronSecret(); }
     else {
         if ($action==='social_control' && $requestOrigin!=='' && !in_array($requestOrigin,$allowedOrigins,true)) { http_response_code(403);echo json_encode(['error'=>'Origem não autorizada.']);exit; }
         requireAdmin(getPdo()); if (($action==='social_control' && $method!=='POST') || ($action==='social_status' && $method!=='GET')) { http_response_code(405);exit; }
@@ -2039,9 +2055,13 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
     if (!$lock || !flock($lock,LOCK_EX|LOCK_NB)) { http_response_code(409);echo json_encode(['error'=>'Outra tarefa social já está em andamento.']);exit; }
     try {
         socialSchema($db);
+        if ($action==='social_batch') {
+            echo json_encode(['posts'=>$db->query('SELECT slug,status,is_new FROM social_posts ORDER BY article_date,sort_order,slug')->fetchAll(PDO::FETCH_ASSOC)]);exit;
+        }
         if ($action==='social_status') {
-            $settings=$db->query('SELECT enabled,initialized,validated_at,tested FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
+            $settings=$db->query('SELECT enabled,initialized,validated_at,tested,reel_tested,api_host FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
             $posts=$db->query('SELECT slug,status,is_new,slot_key,error_code,published_at,media_id FROM social_posts ORDER BY article_date,sort_order,slug')->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($posts as &$post) $post['reel_ready']=socialReadyReel($post['slug'], __DIR__); unset($post);
             echo json_encode(['settings'=>$settings,'posts'=>$posts]);exit;
         }
         $body=json_decode(file_get_contents('php://input'),true) ?: [];
@@ -2052,7 +2072,7 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
         if ($op==='test') { if (($body['confirmation'] ?? '') !== 'PUBLICAR') throw new RuntimeException('Confirme a publicação real do primeiro artigo.'); echo json_encode(socialRun($db,true));exit; }
         if ($op==='activate') {
             $s=$db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
-            if (!$s['tested'] || !$s['initialized']) throw new RuntimeException('Publique o primeiro teste confirmado antes de ativar.');
+            if (empty($s['reel_tested']) || !$s['initialized']) throw new RuntimeException('Publique o teste de Reel com trilha antes de ativar.');
             socialValidate($db);$db->exec('UPDATE social_settings SET enabled=1 WHERE id=1');
         }
         if ($op==='pause') $db->exec('UPDATE social_settings SET enabled=0 WHERE id=1');
@@ -2064,8 +2084,13 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
                 $s=$db->query('SELECT * FROM social_settings WHERE id=1')->fetch(PDO::FETCH_ASSOC);
                 $remote=socialGraph($s['api_host'],$media,['fields'=>'id,caption']);
                 if (strpos($remote['caption'] ?? '', 'https://viciocode.com/post/'.$row['slug'])===false) throw new RuntimeException('Publicação não corresponde ao artigo.');
+                if ($row['slot_key']==='reel-test') {
+                    $remote=socialGraph($s['api_host'],$media,['fields'=>'id,media_product_type']);
+                    if (($remote['media_product_type'] ?? '') !== 'REELS') throw new RuntimeException('A publicação confirmada não é um Reel.');
+                }
                 $stmt=$db->prepare("UPDATE social_posts SET status='published',media_id=?,error_code=NULL,published_at=UTC_TIMESTAMP() WHERE slug=?");$stmt->execute([$media,$row['slug']]);
                 if ($row['slot_key']==='test') $db->exec('UPDATE social_settings SET tested=1 WHERE id=1');
+                if ($row['slot_key']==='reel-test') $db->exec('UPDATE social_settings SET tested=1,reel_tested=1 WHERE id=1');
             } else {
                 // Apenas erros de processamento, nunca um publish de resultado incerto.
                 if ($row['error_code']!=='container_not_ready') throw new RuntimeException('Não é seguro reenviar: confirme o resultado real no Instagram.');
@@ -2083,7 +2108,7 @@ if (in_array($action, ['social_status','social_control','social_refresh'], true)
 if ($method === 'GET' && $action === 'health') {
     $connected = getPdo() !== null;
     http_response_code($connected ? 200 : 503);
-    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-12-26.1']);
+    echo json_encode(['status' => $connected ? 'ok' : 'unavailable', 'version' => '2026-12-30.1']);
     exit;
 }
 

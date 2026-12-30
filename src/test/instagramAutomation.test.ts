@@ -8,8 +8,9 @@ import sharp from "sharp";
 it("exercita as regras PHP da campanha sem chamar Instagram nem o banco da Hostinger", async () => {
   const root = mkdtempSync(path.join(tmpdir(), "instagram-rules-"));
   try {
-    mkdirSync(path.join(root, "assets/social"), { recursive: true }); mkdirSync(path.join(root, "post"));
+    mkdirSync(path.join(root, "assets/social/reels"), { recursive: true }); mkdirSync(path.join(root, "post"));
     await sharp({ create: { width: 1080, height: 1350, channels: 3, background: "#0D0D0D" } }).jpeg().toFile(path.join(root, "assets/social/primeiro-instagram.jpg"));
+    await sharp({ create: { width: 1080, height: 1920, channels: 3, background: "#0D0D0D" } }).jpeg().toFile(path.join(root, "assets/social/primeiro-tiktok.jpg"));
     writeFileSync(path.join(root, "post/primeiro.html"), '<link rel="canonical" href="https://viciocode.com/post/primeiro"><article>Artigo real</article>');
     writeFileSync(path.join(root, "assets/social/queue.json"), JSON.stringify({ version: 1, posts: ["primeiro", "segundo"].map((slug, index) => ({ slug, title: slug, caption: `Leia https://viciocode.com/post/${slug}`, date: "2026-01-19", order: index + 1, url: `https://viciocode.com/post/${slug}`, instagram: { artwork: `/assets/social/${slug}-instagram.jpg` } })) }));
     const php = process.env.PHP_BIN || "php";

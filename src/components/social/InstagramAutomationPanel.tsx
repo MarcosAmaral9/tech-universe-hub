@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Instagram } from "lucide-react";
 
-type Delivery = { slug: string; status: string; is_new: number; error_code: string | null; published_at: string | null; media_id: string | null };
-type State = { settings: { enabled: number; initialized: number; tested: number; validated_at: string | null }; posts: Delivery[] };
+type Delivery = { slug: string; status: string; is_new: number; error_code: string | null; published_at: string | null; media_id: string | null; reel_ready?: boolean };
+type State = { settings: { enabled: number; initialized: number; tested: number; validated_at: string | null; reel_tested?: number; api_host?: string }; posts: Delivery[] };
 export const deliveryLabel = (status: string) => ({ pending: "Aguardando", processing: "Preparando no Instagram", publishing: "Confirmando publicação", published: "Publicado", review: "Conferência necessária" }[status] || "Estado desconhecido");
 
 async function request(operation?: string, extra: Record<string, string> = {}) {
@@ -27,7 +27,7 @@ export default function InstagramAutomationPanel() {
   const { toast } = useToast();
   const state = useQuery<State>({ queryKey: ["instagram-automation"], queryFn: () => request(), enabled: !preview && isAdmin, retry: false, refetchInterval: 30_000 });
   const mutation = useMutation({ mutationFn: ({ operation, extra }: { operation: string; extra?: Record<string, string> }) => request(operation, extra),
-    onSuccess: result => { client.invalidateQueries({ queryKey: ["instagram-automation"] }); toast({ title: result.status === "processing" ? "Arte em processamento. Retome o teste em alguns minutos." : "Controle do Instagram atualizado." }); },
+    onSuccess: result => { client.invalidateQueries({ queryKey: ["instagram-automation"] }); toast({ title: result.status === "processing" ? "Reel em processamento. Retome o teste em alguns minutos." : "Controle do Instagram atualizado." }); },
     onError: error => { client.invalidateQueries({ queryKey: ["instagram-automation"] }); toast({ title: error.message, variant: "destructive" }); },
   });
   const run = (operation: string, extra?: Record<string, string>) => mutation.mutate({ operation, extra });
@@ -41,16 +41,17 @@ export default function InstagramAutomationPanel() {
         {state.isPending && <p role="status">Consultando a campanha...</p>}
         {state.isError && <p role="alert">{state.error.message}</p>}
         {settings && <div className="space-y-2">
-          <p className="font-semibold">{Number(settings.enabled) ? "Instagram automático ativo" : "Instagram automático pausado"} · {published.length} artigos publicados</p>
-          <p>Conta: {settings.validated_at ? "@viciocode validada" : "validação pendente"} · Primeiro teste: {Number(settings.tested) ? "publicado" : "pendente"}</p>
+          <p className="font-semibold">{Number(settings.enabled) && Number(settings.reel_tested) ? "Instagram automático ativo" : "Instagram automático pausado"} · {published.length} artigos publicados</p>
+          <p>Conta: {settings.validated_at ? "@viciocode validada" : "validação pendente"} · Teste de Reel: {Number(settings.reel_tested) ? "publicado" : "pendente"}</p>
+          <p>Formato: Reel 1080 × 1920 · oito segundos · trilha original no MP4. O teste antigo em imagem permanece publicado e não será repetido.</p>
           <p className="text-muted-foreground">Acervo às 12h e 19h de Brasília. Novidades entram após a entrega completa na Hostinger. O GitHub pode atrasar o horário; não há disparos retroativos do acervo.</p>
         </div>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => state.refetch()} disabled={mutation.isPending}>Atualizar status</Button>
           <Button variant="outline" onClick={() => run("sync")} disabled={mutation.isPending}>Sincronizar fila</Button>
           <Button variant="outline" onClick={() => run("validate")} disabled={mutation.isPending}>Validar conta Instagram</Button>
-          <Button onClick={() => { if (window.confirm("Publicar de verdade o primeiro artigo da fila em @viciocode? Se estiver em processamento, apenas retomaremos o mesmo teste.")) run("test", { confirmation: "PUBLICAR" }); }} disabled={mutation.isPending || !settings?.validated_at || !!Number(settings?.tested) || !Number(settings?.initialized)}>Publicar primeiro teste</Button>
-          <Button onClick={() => { if (window.confirm("Ativar a publicação automática do acervo às 12h/19h e das novidades após a entrega na Hostinger?")) run("activate"); }} disabled={mutation.isPending || !Number(settings?.tested) || !!Number(settings?.enabled) || reviews.length > 0}>Ativar automação</Button>
+          <Button onClick={() => { if (window.confirm("Publicar de verdade um Reel de oito segundos com trilha em @viciocode, usando o próximo artigo pendente? Se estiver em processamento, retomaremos o mesmo teste.")) run("test", { confirmation: "PUBLICAR" }); }} disabled={mutation.isPending || !settings?.validated_at || !!Number(settings?.reel_tested) || !Number(settings?.initialized)}>Publicar teste de Reel</Button>
+          <Button onClick={() => { if (window.confirm("Ativar a publicação automática do acervo às 12h/19h e das novidades após a entrega na Hostinger?")) run("activate"); }} disabled={mutation.isPending || !Number(settings?.reel_tested) || !!Number(settings?.enabled) || reviews.length > 0}>Ativar automação</Button>
           <Button variant="outline" onClick={() => run("pause")} disabled={mutation.isPending || !Number(settings?.enabled)}>Pausar automação</Button>
         </div>
         {reviews.map(post => <div key={post.slug} className="rounded-lg border border-destructive p-3 space-y-2">
@@ -59,9 +60,9 @@ export default function InstagramAutomationPanel() {
           <Button variant="outline" disabled={mutation.isPending} onClick={() => { const id = window.prompt("ID numérico da publicação real correspondente a este artigo:"); if (id) run("resolve_published", { slug: post.slug, media_id: id }); }}>Confirmar publicação existente</Button>
           {post.error_code === "container_not_ready" && <Button variant="outline" disabled={mutation.isPending} onClick={() => run("retry_processing", { slug: post.slug })}>Repreparar arte não publicada</Button>}
         </div>)}
-        {!!state.data?.posts.length && <details><summary className="cursor-pointer">Estados reais dos {state.data.posts.length} artigos</summary><ul className="mt-3 max-h-64 overflow-auto space-y-2">{state.data.posts.map(post => <li key={post.slug} className="border-b border-border py-2 break-words">{post.slug} — {deliveryLabel(post.status)}{Number(post.is_new) ? " · novidade" : ""}{post.published_at ? ` · ${new Date(post.published_at.replace(" ", "T") + "Z").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</li>)}</ul></details>}
+        {!!state.data?.posts.length && <details><summary className="cursor-pointer">Estados reais dos {state.data.posts.length} artigos</summary><ul className="mt-3 max-h-64 overflow-auto space-y-2">{state.data.posts.map(post => <li key={post.slug} className="border-b border-border py-2 break-words">{post.slug} — {deliveryLabel(post.status)}{Number(post.is_new) ? " · novidade" : ""}{post.status === "pending" ? (post.reel_ready ? " · vídeo pronto" : " · aguardando lote de vídeos") : ""}{post.published_at ? ` · ${new Date(post.published_at.replace(" ", "T") + "Z").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}` : ""}</li>)}</ul></details>}
       </>}
-      <p className="text-muted-foreground">A campanha começa desligada. Validar a conta não publica nada; o teste exige confirmação e é uma postagem real. TikTok continua manual.</p>
+      <p className="text-muted-foreground">A campanha começa desligada. Validar a conta não publica nada; o teste de Reel exige confirmação e é uma postagem real. Baixe o mesmo MP4 e copie a legenda na fila para publicar manualmente no TikTok.</p>
     </CardContent>
   </Card>;
 }
