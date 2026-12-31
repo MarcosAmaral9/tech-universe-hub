@@ -132,7 +132,7 @@ export default function SocialQueuePanel() {
         <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-4">
           <h3 className="font-semibold">Reel para Instagram e TikTok</h3>
           {reelBatch.isPending ? <p role="status">Consultando lote de vídeos...</p> : reelBatch.isError ? <p className="text-sm text-muted-foreground">{reelBatch.error.message} Na prévia, os arquivos publicados não ficam disponíveis automaticamente.</p> : reelAvailable ? <>
-            <video key={selected.slug} controls preload="metadata" playsInline src={reelUrl} aria-label={`Reel: ${selected.title}`} className="max-h-[520px] w-full rounded-lg" />
+            <video key={selected.slug} controls preload="metadata" playsInline poster={`/assets/social/${selected.slug}-tiktok.jpg`} src={reelUrl} aria-label={`Reel: ${selected.title}`} className="max-h-[520px] w-full rounded-lg" />
             <p className="text-sm text-muted-foreground">1080 × 1920 · oito segundos · mesma trilha embutida para as duas redes. Não acrescente música no TikTok se quiser manter o áudio igual.</p>
             <Button onClick={downloadReel}><Download className="h-4 w-4 mr-2" />Baixar vídeo MP4</Button>
           </> : <p className="text-sm text-muted-foreground">Este artigo não está no lote atual. Preparamos os próximos 20 pendentes e os novos após cada envio, com reposição diária.</p>}

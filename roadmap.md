@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Reels com trilha original
-- [ ] Gerar e validar MP4 9:16 de oito segundos com áudio original e lote dos próximos 20 + novidades.
-- [ ] Preparar reposição diária protegida, publicação como Reel e teste próprio sem repetir AC Rogue.
-- [ ] Exibir prévia/download do mesmo MP4 e legenda para TikTok manual.
-- [ ] Conferir testes e painel, documentar upload da API e ativação após teste real.
+- [x] Gerar e validar MP4 9:16 de oito segundos com áudio original e lote dos próximos 20 + novidades.
+- [x] Preparar reposição diária protegida, publicação como Reel e teste próprio sem repetir AC Rogue.
+- [x] Exibir prévia/download do mesmo MP4 e legenda para TikTok manual.
+- [x] Conferir testes e painel, documentar upload da API e ativação após teste real.
 - [ ] Publicar API atualizada, confirmar primeiro Reel e ativar (depende de Marcos na Hostinger).
 
 ## Fila social — Instagram primeiro, TikTok manual
