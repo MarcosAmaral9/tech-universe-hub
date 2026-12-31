@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { selectReelBatch, writeOriginalSoundtrack, inspectReel, runMedia } from '../../scripts/lib-social-reels.mjs';
 import sharp from 'sharp';
-it('seleciona próximos 20 pendentes, todos os novos e nunca repete publicados ou revisões', () => {
-  const posts = Array.from({ length: 30 }, (_, i) => ({ slug: `post-${i}` }));
-  const rows = posts.slice(0, 28).map((p, i) => ({ ...p, status: i === 0 ? 'published' : i === 1 ? 'review' : 'pending', is_new: i === 27 ? 1 : 0 }));
+it('seleciona próximos 40 pendentes, todos os novos e nunca repete publicados ou revisões', () => {
+  const posts = Array.from({ length: 60 }, (_, i) => ({ slug: `post-${i}` }));
+  const rows = posts.slice(0, 58).map((p, i) => ({ ...p, status: i === 0 ? 'published' : i === 1 ? 'review' : 'pending', is_new: i === 57 ? 1 : 0 }));
   const batch = selectReelBatch(posts, rows);
-  expect(batch.map(p => p.slug)).toEqual([...Array.from({length: 20}, (_, i) => `post-${i + 2}`), 'post-27', 'post-28', 'post-29']);
+  expect(batch.map(p => p.slug)).toEqual([...Array.from({length: 40}, (_, i) => `post-${i + 2}`), 'post-57', 'post-58', 'post-59']);
 });
 it('produz trilha original estéreo de oito segundos com áudio não silencioso e resultado determinístico', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'reel-audio-'));
@@ -31,3 +31,16 @@ it('valida MP4 real de oito segundos com H264, AAC e tamanho vertical', async ()
     expect(inspectReel(video)).toMatchObject({seconds:8,width:1080,height:1920,audioCodec:'aac'});
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }, 60000);
+
+it('aumenta a amplitude em 40% sem saturar a trilha original', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'reel-gain-'));
+  try {
+    const oldFile=path.join(dir,'old.wav'), newFile=path.join(dir,'new.wav');
+    writeOriginalSoundtrack(oldFile,1); writeOriginalSoundtrack(newFile);
+    const old=readFileSync(oldFile), current=readFileSync(newFile);
+    let oldEnergy=0, newEnergy=0, peak=0;
+    for(let i=44;i<old.length;i+=4){const a=old.readInt16LE(i),b=current.readInt16LE(i);oldEnergy+=a*a;newEnergy+=b*b;peak=Math.max(peak,Math.abs(b));}
+    expect(Math.sqrt(newEnergy/oldEnergy)).toBeCloseTo(1.4,3);
+    expect(peak).toBeLessThan(32767);
+  } finally {rmSync(dir,{recursive:true,force:true});}
+});

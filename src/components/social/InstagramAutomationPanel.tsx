@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Instagram } from "lucide-react";
 
 type Delivery = { slug: string; status: string; is_new: number; error_code: string | null; published_at: string | null; media_id: string | null; reel_ready?: boolean };
-type State = { settings: { enabled: number; initialized: number; tested: number; validated_at: string | null; reel_tested?: number; api_host?: string }; posts: Delivery[] };
+type State = { settings: { enabled: number; initialized: number; tested: number; validated_at: string | null; reel_tested?: number; reel_audio_version?: string; api_host?: string }; posts: Delivery[] };
 export const deliveryLabel = (status: string) => ({ pending: "Aguardando", processing: "Preparando no Instagram", publishing: "Confirmando publicação", published: "Publicado", review: "Conferência necessária" }[status] || "Estado desconhecido");
 
 async function request(operation?: string, extra: Record<string, string> = {}) {
@@ -33,6 +33,8 @@ export default function InstagramAutomationPanel() {
   const run = (operation: string, extra?: Record<string, string>) => mutation.mutate({ operation, extra });
   const settings = state.data?.settings;
   const published = state.data?.posts.filter(p => p.status === "published") || [];
+  const volumeTested = !!Number(settings?.reel_tested) && settings?.reel_audio_version === "viciocode-original-v2";
+  const unityPublished = published.some(p => p.slug === "ac-unity-jogo-frente-tempo-paris");
   const reviews = state.data?.posts.filter(p => p.status === "review" || p.status === "publishing") || [];
   return <Card className="border-primary/30">
     <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Instagram className="h-5 w-5 text-primary" />Automação do Instagram</CardTitle></CardHeader>
@@ -41,17 +43,18 @@ export default function InstagramAutomationPanel() {
         {state.isPending && <p role="status">Consultando a campanha...</p>}
         {state.isError && <p role="alert">{state.error.message}</p>}
         {settings && <div className="space-y-2">
-          <p className="font-semibold">{Number(settings.enabled) && Number(settings.reel_tested) ? "Instagram automático ativo" : "Instagram automático pausado"} · {published.length} artigos publicados</p>
-          <p>Conta: {settings.validated_at ? "@viciocode validada" : "validação pendente"} · Teste de Reel: {Number(settings.reel_tested) ? "publicado" : "pendente"}</p>
-          <p>Formato: Reel 1080 × 1920 · oito segundos · trilha original no MP4. O teste antigo em imagem permanece publicado e não será repetido.</p>
+          <p className="font-semibold">{Number(settings.enabled) && volumeTested ? "Instagram automático ativo" : "Instagram automático pausado"} · {published.length} artigos publicados</p>
+          <p>Conta: {settings.validated_at ? "@viciocode validada" : "validação pendente"} · Teste de Reel: {volumeTested ? "publicado (+40%)" : "pendente (+40%)"}</p>
+          <p>Formato: Reel 1080 × 1920 · oito segundos · trilha original no MP4. Volume da trilha +40%. AC Rogue não será repetido; AC Unity pode repetir somente como teste autorizado. Após confirmar esse teste, o próximo do acervo é AC Syndicate.</p>
           <p className="text-muted-foreground">Acervo às 12h e 19h de Brasília. Novidades entram após a entrega completa na Hostinger. O GitHub pode atrasar o horário; não há disparos retroativos do acervo.</p>
         </div>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => state.refetch()} disabled={mutation.isPending}>Atualizar status</Button>
           <Button variant="outline" onClick={() => run("sync")} disabled={mutation.isPending}>Sincronizar fila</Button>
           <Button variant="outline" onClick={() => run("validate")} disabled={mutation.isPending}>Validar conta Instagram</Button>
+          <Button variant="outline" onClick={() => { if (window.confirm("Preparar uma nova publicação de AC Unity para testar o volume +40%? O Reel anterior será preservado no Instagram; o registro antigo ficará guardado. Nada é publicado ao preparar.")) run("prepare_unity_retest", { confirmation: "REPETIR AC UNITY" }); }} disabled={mutation.isPending || !!Number(settings?.enabled) || !unityPublished || reviews.length > 0}>Preparar novo teste de AC Unity</Button>
           <Button onClick={() => { if (window.confirm("Publicar de verdade um Reel de oito segundos com trilha em @viciocode, usando o próximo artigo pendente? Se estiver em processamento, retomaremos o mesmo teste.")) run("test", { confirmation: "PUBLICAR" }); }} disabled={mutation.isPending || !settings?.validated_at || !!Number(settings?.reel_tested) || !Number(settings?.initialized)}>Publicar teste de Reel</Button>
-          <Button onClick={() => { if (window.confirm("Ativar a publicação automática do acervo às 12h/19h e das novidades após a entrega na Hostinger?")) run("activate"); }} disabled={mutation.isPending || !Number(settings?.reel_tested) || !!Number(settings?.enabled) || reviews.length > 0}>Ativar automação</Button>
+          <Button onClick={() => { if (window.confirm("Ativar a publicação automática do acervo às 12h/19h e das novidades após a entrega na Hostinger?")) run("activate"); }} disabled={mutation.isPending || !volumeTested || !!Number(settings?.enabled) || reviews.length > 0}>Ativar automação</Button>
           <Button variant="outline" onClick={() => run("pause")} disabled={mutation.isPending || !Number(settings?.enabled)}>Pausar automação</Button>
         </div>
         {reviews.map(post => <div key={post.slug} className="rounded-lg border border-destructive p-3 space-y-2">

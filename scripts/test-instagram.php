@@ -27,8 +27,9 @@ function check($value,string $name): void { if (!$value) throw new RuntimeExcept
 function dbFixture(): PDO {
     $db=new PDO('sqlite::memory:');$db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);
     $db->sqliteCreateFunction('UTC_TIMESTAMP',fn()=>gmdate('Y-m-d H:i:s'));
-    $db->exec('CREATE TABLE social_settings (id INTEGER PRIMARY KEY,enabled INT,initialized INT,api_host TEXT,validated_at TEXT,tested INT,reel_tested INT)');
-    $db->exec("INSERT INTO social_settings VALUES (1,0,0,NULL,NULL,0,0)");
+    $db->exec('CREATE TABLE social_settings (id INTEGER PRIMARY KEY,enabled INT,initialized INT,api_host TEXT,validated_at TEXT,tested INT,reel_tested INT,reel_audio_version TEXT)');
+    $db->exec("INSERT INTO social_settings VALUES (1,0,0,NULL,NULL,0,0,NULL)");
+    $db->exec('CREATE TABLE social_test_history (slug TEXT,audio_version TEXT,previous_delivery TEXT,created_at TEXT,PRIMARY KEY(slug,audio_version))');
     $db->exec('CREATE TABLE social_posts (slug TEXT PRIMARY KEY,title TEXT,caption TEXT,article_date TEXT,sort_order INT,artwork TEXT,is_new INT,status TEXT,container_id TEXT,media_id TEXT,slot_key TEXT UNIQUE,error_code TEXT,updated_at TEXT,published_at TEXT)');
     return $db;
 }
@@ -63,7 +64,7 @@ foreach (['primeiro','segundo','terceiro'] as $slug) {
     copy($root.'/assets/social/primeiro-tiktok.jpg', $root.'/assets/social/'.$slug.'-tiktok.jpg');
     $file=$root.'/assets/social/reels/'.$slug.'.mp4';
     file_put_contents($file, str_repeat('test-fixture', 10));
-    file_put_contents($file.'.json', json_encode(['slug'=>$slug,'width'=>1080,'height'=>1920,'seconds'=>8,'videoCodec'=>'h264','audioCodec'=>'aac','audio'=>'viciocode-original-v1','bytes'=>filesize($file),'sha256'=>hash_file('sha256',$file)]));
+    file_put_contents($file.'.json', json_encode(['slug'=>$slug,'width'=>1080,'height'=>1920,'seconds'=>8,'videoCodec'=>'h264','audioCodec'=>'aac','audio'=>'viciocode-original-v2','gain'=>1.4,'bytes'=>filesize($file),'sha256'=>hash_file('sha256',$file)]));
 }
 check(socialReadyReel('primeiro',$root),'Reel valida dimensões duração áudio e hash');
 file_put_contents($root.'/assets/social/reels/primeiro.mp4', 'truncated');
@@ -92,4 +93,30 @@ $db->exec("UPDATE social_posts SET status='processing',container_id='654' WHERE 
 check(socialRun($db)['status']==='idle','máximo de dois antigos por dia');
 $bad=$third;$bad['slug']='../../escape';check(!socialReadyArticle($bad,$root),'rejeita caminho externo');
 $bad=$third;$bad['url']='https://example.com/post/terceiro';check(!socialReadyArticle($bad,$root),'rejeita artigo de outro domínio');
+$retestDb=dbFixture();
+$insert=$retestDb->prepare("INSERT INTO social_posts (slug,status,is_new,sort_order,article_date,slot_key,container_id,media_id,published_at) VALUES (?,?,0,?,'2026-01-19',?,?,?,UTC_TIMESTAMP())");
+$insert->execute(['ac-rogue','published',1,'test','rogue-container','rogue-media']);
+$insert->execute(['ac-unity-jogo-frente-tempo-paris','published',2,'reel-test','old-unity-container','old-unity-media']);
+$insert->execute(['ac-syndicate-revolucao-industrial-londres','pending',3,NULL,NULL,NULL]);
+$retestDb->exec("UPDATE social_settings SET initialized=1,reel_tested=1,api_host='graph.facebook.com',validated_at=UTC_TIMESTAMP(),enabled=1");
+check(socialRun($retestDb)['status']==='paused','volume antigo não libera automação');
+try {socialPrepareUnityRetest($retestDb,'REPETIR AC UNITY');check(false,'reteste exige pausa');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'Pause'),'reteste exige pausa');}
+$retestDb->exec('UPDATE social_settings SET enabled=0');
+try {socialPrepareUnityRetest($retestDb,'');check(false,'reteste exige confirmação');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'Confirme'),'reteste exige confirmação');}
+$unity='ac-unity-jogo-frente-tempo-paris';
+copy($root.'/assets/social/primeiro-tiktok.jpg',$root.'/assets/social/'.$unity.'-tiktok.jpg');
+$f=$root.'/assets/social/reels/'.$unity.'.mp4';file_put_contents($f,str_repeat('test-fixture',10));
+file_put_contents($f.'.json',json_encode(['slug'=>$unity,'width'=>1080,'height'=>1920,'seconds'=>8,'videoCodec'=>'h264','audioCodec'=>'aac','audio'=>'viciocode-original-v2','gain'=>1.4,'bytes'=>filesize($f),'sha256'=>hash_file('sha256',$f)]));
+socialPrepareUnityRetest($retestDb,'REPETIR AC UNITY');
+check($retestDb->query("SELECT media_id FROM social_posts WHERE slug='ac-rogue'")->fetchColumn()==='rogue-media','reteste preserva AC Rogue');
+$history=json_decode($retestDb->query('SELECT previous_delivery FROM social_test_history')->fetchColumn(),true);
+check($history['media_id']==='old-unity-media','reteste arquiva confirmação anterior de Unity');
+check($retestDb->query("SELECT status FROM social_posts WHERE slug='$unity'")->fetchColumn()==='pending','reteste prepara somente AC Unity');
+check((int)$retestDb->query('SELECT reel_tested FROM social_settings')->fetchColumn()===0,'reteste bloqueia ativação até confirmação');
+$retestDb->exec("UPDATE social_posts SET status='published',media_id='new-unity-media' WHERE slug='$unity'");
+$ordered=$retestDb->query('SELECT * FROM social_posts ORDER BY sort_order')->fetchAll(PDO::FETCH_ASSOC);
+check(socialChoose($ordered,'2026-12-31-12')['slug']==='ac-syndicate-revolucao-industrial-londres','automação começa em AC Syndicate depois do teste Unity');
+try {socialPrepareUnityRetest($retestDb,'REPETIR AC UNITY');check(false,'novo teste não reinicia duas vezes');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'já foi preparado'),'novo teste não reinicia duas vezes');}
+$retestDb->exec("UPDATE social_posts SET status='review' WHERE slug='ac-syndicate-revolucao-industrial-londres'");
+try {socialPrepareUnityRetest($retestDb,'REPETIR AC UNITY');check(false,'reteste bloqueia resultados incertos');}catch(RuntimeException $e){check(str_contains($e->getMessage(),'Conclua'),'reteste bloqueia resultados incertos');}
 echo json_encode($GLOBALS['checks']);
