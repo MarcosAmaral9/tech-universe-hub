@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Reels — volume e lote ampliados
-- [ ] Aumentar trilha em 40%, validar sem distorção e gerar 40 artigos desde AC Syndicate + teste AC Unity.
-- [ ] Preparar repetição explícita do teste de AC Unity, preservar a entrega anterior e evitar repetição automática.
-- [ ] Testar controles, ordem e áudio; atualizar instruções e reposição diária para 40.
+- [x] Aumentar trilha em 40%, validar sem distorção e gerar 40 artigos desde AC Syndicate + teste AC Unity.
+- [x] Preparar repetição explícita do teste de AC Unity, preservar a entrega anterior e evitar repetição automática.
+- [x] Testar controles, ordem e áudio; atualizar instruções e reposição diária para 40.
 - [ ] Enviar nova API, repetir teste real e ativar após conferência (depende de Marcos na Hostinger).
 
 ## Reels com trilha original

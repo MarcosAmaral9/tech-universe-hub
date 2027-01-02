@@ -26,3 +26,5 @@
 - Persist Instagram delivery and campaign activation in Hostinger MySQL, require admin or cron authentication, and block ambiguous publish results instead of retrying; an opt-in real test gates automation to prevent duplicates and accidental posts.
 
 - Generate eight-second H.264/AAC vertical Reels with an original procedural soundtrack, selecting the next archive batch from authenticated Hostinger states and all new registry posts; require a separate Reel test before activation so image-test success cannot enable untested video delivery.
+
+- Track the soundtrack version per Instagram container and preserve confirmed delivery history before an explicit admin test repeat; older audio must not certify a new audio test or be retried ambiguously.

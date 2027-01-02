@@ -1,0 +1,1 @@
+Viciocode original v2, ganho 1.4 (+40%): instrumental sintetizado pelo código scripts/lib-social-reels.mjs. Sem samples, gravações, músicas de terceiros ou serviço de geração. Não depende do catálogo da Meta. A ausência de reivindicações automáticas nas plataformas não pode ser garantida.

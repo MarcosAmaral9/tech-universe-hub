@@ -1901,6 +1901,7 @@ function socialSchema(PDO $db): void {
         slot_key VARCHAR(24) NULL UNIQUE, error_code VARCHAR(120) NULL, updated_at DATETIME NOT NULL,
         published_at DATETIME NULL, INDEX social_order (status, is_new, article_date, sort_order)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    if (!$db->query("SHOW COLUMNS FROM social_posts LIKE 'reel_audio_version'")->fetch()) $db->exec("ALTER TABLE social_posts ADD COLUMN reel_audio_version VARCHAR(40) NULL");
 }
 // Explicit admin-only repeat of the confirmed AC Unity test. Preserve the old delivery privately.
 function socialPrepareUnityRetest(PDO $db, string $confirmation): void {
@@ -1920,7 +1921,7 @@ function socialPrepareUnityRetest(PDO $db, string $confirmation): void {
     try {
         $save=$db->prepare('INSERT INTO social_test_history (slug,audio_version,previous_delivery,created_at) VALUES (?,?,?,UTC_TIMESTAMP())');
         $save->execute([$slug,'viciocode-original-v2',json_encode($row,JSON_UNESCAPED_UNICODE)]);
-        $reset=$db->prepare("UPDATE social_posts SET status='pending',container_id=NULL,media_id=NULL,published_at=NULL,error_code=NULL,slot_key='reel-test',updated_at=UTC_TIMESTAMP() WHERE slug=?");$reset->execute([$slug]);
+        $reset=$db->prepare("UPDATE social_posts SET status='pending',container_id=NULL,reel_audio_version=NULL,media_id=NULL,published_at=NULL,error_code=NULL,slot_key='reel-test',updated_at=UTC_TIMESTAMP() WHERE slug=?");$reset->execute([$slug]);
         $db->exec('UPDATE social_settings SET enabled=0,reel_tested=0 WHERE id=1');
         $db->commit();
     } catch (Throwable $e) { if ($db->inTransaction()) $db->rollBack(); throw $e; }
@@ -2017,12 +2018,13 @@ function socialDeliver(PDO $db, array $row, string $host): array {
     $id = (string)($GLOBALS['IG_USER_ID'] ?? '');
     if (!preg_match('/^[0-9]+$/D', $id)) throw new RuntimeException('IG_USER_ID inválido.');
     $container = $row['container_id'];
+    if ($container && ($row['reel_audio_version'] ?? '') !== 'viciocode-original-v2') { socialUpdate($db,$slug,'review','container_not_ready'); return ['status'=>'review','slug'=>$slug]; }
     if (!$container) {
         // Um crash após criar o contêiner não publica nada: criação pode ser repetida.
         $data = socialGraph($host, $id . '/media', ['media_type'=>'REELS', 'video_url'=>'https://viciocode.com/assets/social/reels/'.$slug.'.mp4?audio=v2', 'cover_url'=>'https://viciocode.com/assets/social/'.$slug.'-tiktok.jpg', 'share_to_feed'=>'true', 'caption'=>$row['caption']], true);
         $container = $data['id'] ?? null;
         if (!$container || !preg_match('/^[0-9]+$/D', (string)$container)) throw new RuntimeException('Instagram não confirmou o contêiner.');
-        $stmt=$db->prepare("UPDATE social_posts SET container_id=?,status='processing',error_code=NULL,updated_at=UTC_TIMESTAMP() WHERE slug=?"); $stmt->execute([$container,$slug]);
+        $stmt=$db->prepare("UPDATE social_posts SET container_id=?,reel_audio_version='viciocode-original-v2',status='processing',error_code=NULL,updated_at=UTC_TIMESTAMP() WHERE slug=?"); $stmt->execute([$container,$slug]);
     }
     $state = socialGraph($host, (string)$container, ['fields'=>'status_code']);
     if (($state['status_code'] ?? '') === 'IN_PROGRESS') return ['status'=>'processing','slug'=>$slug];
@@ -2119,7 +2121,7 @@ if (in_array($action, ['social_status','social_control','social_refresh','social
                 }
                 $stmt=$db->prepare("UPDATE social_posts SET status='published',media_id=?,error_code=NULL,published_at=UTC_TIMESTAMP() WHERE slug=?");$stmt->execute([$media,$row['slug']]);
                 if ($row['slot_key']==='test') $db->exec('UPDATE social_settings SET tested=1 WHERE id=1');
-                if ($row['slot_key']==='reel-test') $db->exec("UPDATE social_settings SET tested=1,reel_tested=1,reel_audio_version='viciocode-original-v2' WHERE id=1");
+                if ($row['slot_key']==='reel-test' && ($row['reel_audio_version'] ?? '') === 'viciocode-original-v2') $db->exec("UPDATE social_settings SET tested=1,reel_tested=1,reel_audio_version='viciocode-original-v2' WHERE id=1");
             } else {
                 // Apenas erros de processamento, nunca um publish de resultado incerto.
                 if ($row['error_code']!=='container_not_ready') throw new RuntimeException('Não é seguro reenviar: confirme o resultado real no Instagram.');

@@ -30,7 +30,7 @@ function dbFixture(): PDO {
     $db->exec('CREATE TABLE social_settings (id INTEGER PRIMARY KEY,enabled INT,initialized INT,api_host TEXT,validated_at TEXT,tested INT,reel_tested INT,reel_audio_version TEXT)');
     $db->exec("INSERT INTO social_settings VALUES (1,0,0,NULL,NULL,0,0,NULL)");
     $db->exec('CREATE TABLE social_test_history (slug TEXT,audio_version TEXT,previous_delivery TEXT,created_at TEXT,PRIMARY KEY(slug,audio_version))');
-    $db->exec('CREATE TABLE social_posts (slug TEXT PRIMARY KEY,title TEXT,caption TEXT,article_date TEXT,sort_order INT,artwork TEXT,is_new INT,status TEXT,container_id TEXT,media_id TEXT,slot_key TEXT UNIQUE,error_code TEXT,updated_at TEXT,published_at TEXT)');
+    $db->exec('CREATE TABLE social_posts (slug TEXT PRIMARY KEY,title TEXT,caption TEXT,article_date TEXT,sort_order INT,artwork TEXT,is_new INT,status TEXT,container_id TEXT,media_id TEXT,slot_key TEXT UNIQUE,error_code TEXT,updated_at TEXT,published_at TEXT,reel_audio_version TEXT)');
     return $db;
 }
 function row(string $slug,string $status='pending',int $new=0,?string $slot=null): array {return ['slug'=>$slug,'status'=>$status,'is_new'=>$new,'slot_key'=>$slot];}
@@ -93,6 +93,12 @@ $db->exec("UPDATE social_posts SET status='processing',container_id='654' WHERE 
 check(socialRun($db)['status']==='idle','máximo de dois antigos por dia');
 $bad=$third;$bad['slug']='../../escape';check(!socialReadyArticle($bad,$root),'rejeita caminho externo');
 $bad=$third;$bad['url']='https://example.com/post/terceiro';check(!socialReadyArticle($bad,$root),'rejeita artigo de outro domínio');
+$legacyDb=dbFixture();
+$legacyDb->exec("UPDATE social_settings SET initialized=1,enabled=1,reel_tested=1,reel_audio_version='viciocode-original-v2',api_host='graph.facebook.com',validated_at=UTC_TIMESTAMP()");
+$legacyDb->exec("INSERT INTO social_posts (slug,status,is_new,artwork,container_id,slot_key,sort_order,article_date) VALUES ('primeiro','processing',0,'/assets/social/primeiro-instagram.jpg','654','reel-test',1,'2026-01-19')");
+$beforeCalls=count($GLOBALS['calls']);
+check(socialRun($legacyDb)['status']==='review','contêiner de áudio antigo não certifica novo volume');
+check(count($GLOBALS['calls'])===$beforeCalls,'contêiner antigo não é publicado automaticamente');
 $retestDb=dbFixture();
 $insert=$retestDb->prepare("INSERT INTO social_posts (slug,status,is_new,sort_order,article_date,slot_key,container_id,media_id,published_at) VALUES (?,?,0,?,'2026-01-19',?,?,?,UTC_TIMESTAMP())");
 $insert->execute(['ac-rogue','published',1,'test','rogue-container','rogue-media']);
